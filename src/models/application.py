@@ -1,3 +1,4 @@
+from datetime import date, datetime  # ADDED
 from src.core.db_singleton import query, execute, Database
 from src.core.business_rules import APPLICATION_TRANSITIONS as TRANSITIONS, REVIEW_GROUPS, can_student_withdraw
 class Application:
@@ -6,6 +7,13 @@ class Application:
         return query("SELECT a.*,j.title,j.listing_id,j.status listing_status,j.deadline,r.company_name,i.date_time interview_date,i.format interview_format,i.location_or_link interview_location FROM applications a JOIN job_listings j USING(listing_id) JOIN recruiters r USING(recruiter_id) LEFT JOIN interviews i USING(application_id) WHERE a.student_id=%s ORDER BY a.submitted_at DESC",(student_id,),all=True)
     @staticmethod
     def exists(student_id,listing_id): return bool(query("SELECT application_id FROM applications WHERE student_id=%s AND listing_id=%s",(student_id,listing_id),one=True))
+    # ADDED: deadline check (used by the details page and the unit tests)
+    @staticmethod
+    def deadline_passed(deadline):
+        """True if the deadline date is before today."""
+        if isinstance(deadline, datetime):
+            deadline = deadline.date()
+        return deadline is not None and deadline < date.today()
     @staticmethod
     def submit(student_id,listing_id,resume_id):
         conn=Database.get_connection(); cur=conn.cursor()
@@ -14,6 +22,9 @@ class Application:
             row=cur.fetchone()
             if not row: raise ValueError('This listing is closed, expired, or the résumé is invalid.')
             recruiter_id=row[0]
+            # ADDED: duplicate application check
+            cur.execute("SELECT 1 FROM applications WHERE student_id=%s AND listing_id=%s",(student_id,listing_id))
+            if cur.fetchone(): raise ValueError('You have already applied to this listing.')
             cur.execute("INSERT INTO applications (student_id,listing_id,resume_id) VALUES (%s,%s,%s)",(student_id,listing_id,resume_id)); app_id=cur.lastrowid
             cur.execute("INSERT INTO notifications (user_id,message) SELECT user_id,%s FROM recruiters WHERE recruiter_id=%s",(f'New application received for listing #{listing_id}.',recruiter_id))
             conn.commit(); return app_id

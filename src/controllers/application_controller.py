@@ -1,4 +1,4 @@
-from flask import Blueprint,render_template,request,session,redirect,url_for,flash,abort
+from flask import Blueprint,render_template,request,session,redirect,url_for,flash,abort,current_app
 from src.models.application import Application
 from src.models.student import Student
 from src.models.job_listing import JobListing
@@ -8,8 +8,9 @@ bp=Blueprint('application',__name__)
 def apply(listing_id):
     student=Student.by_user(session['user_id']); listing=JobListing.get(listing_id)
     if not listing or listing['status']!='Published': abort(404)
+    if Application.deadline_passed(listing['deadline']): flash('The deadline for this opportunity has passed.','error'); return redirect(url_for('opportunity.details',listing_id=listing_id))
     resumes=Student.resumes(student['student_id'])
-    if not resumes: flash('Upload a PDF résumé to your profile before applying.','error'); return redirect(url_for('profile.student_profile'))
+    if not resumes: flash('Upload a PDF résumé before applying.','error'); return redirect(url_for('application.mine'))
     if Application.exists(student['student_id'],listing_id): flash('You have already applied to this opportunity.','error'); return redirect(url_for('opportunity.details',listing_id=listing_id))
     if request.method=='POST':
         if request.form.get('confirm')!='yes': return redirect(url_for('opportunity.details',listing_id=listing_id))
@@ -21,7 +22,18 @@ def apply(listing_id):
     return render_template('application/confirm.html',listing=listing,resumes=resumes)
 @bp.route('/my-applications')
 def mine():
-    student=Student.by_user(session['user_id']); return render_template('application/my_applications.html',applications=Application.for_student(student['student_id']))
+    student=Student.by_user(session['user_id'])
+    return render_template('application/my_applications.html',applications=Application.for_student(student['student_id']),resumes=Student.resumes(student['student_id']))
+@bp.post('/my-applications/resume')
+def upload_resume():
+    if session.get('role')!='Student': abort(403)
+    student=Student.by_user(session['user_id']); upload=request.files.get('resume')
+    ok,err=Resume.validate_pdf(upload)
+    if not ok: flash(err,'error')
+    else:
+        original,path=Resume.store(upload,current_app.config['UPLOAD_FOLDER'])
+        Student.add_resume(student['student_id'],original,path); flash('Résumé uploaded.','success')
+    return redirect(url_for('application.mine'))
 @bp.post('/my-applications/<int:application_id>/withdraw')
 def withdraw(application_id):
     student=Student.by_user(session['user_id'])
