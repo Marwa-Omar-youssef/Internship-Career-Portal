@@ -28,7 +28,7 @@ A beginner-friendly Flask and MySQL MVC web app that connects students with inte
    pip install -r requirements.txt
    ```
 
-2. Copy `.env.example` to `.env` and set the local MySQL host, port, username, password, and database name. Keep `.env` private.
+2. Copy `.env.example` to `.env` and set the local MySQL host, port, username, password, and database name. Keep `.env` private. The example sets `APP_ENV=development`; local development can leave `SECRET_KEY` blank, and the app creates a temporary random key on startup, so browser sessions end when the app restarts.
 3. Ensure the existing database tables are present. If setting up a fresh local copy only, use the provided schema and seed scripts; never use them to reset an existing database. The seed uses `INSERT IGNORE`.
 4. Start the app from the project root:
 
@@ -38,7 +38,7 @@ A beginner-friendly Flask and MySQL MVC web app that connects students with inte
 
 5. Open `http://127.0.0.1:5000`. Create a Student or Recruiter account.
 
-Uploaded résumés are stored under `uploads/resumes` by default. This directory is created as needed and should be writable by the app. Configure HTTPS and set `SESSION_COOKIE_SECURE=true` when deploying behind TLS. Do not use Flask's development server for production.
+Uploaded résumés are stored under `uploads/resumes` by default. This directory is created as needed and should be writable by the app. For production, set `APP_ENV=production`, set `SECRET_KEY` to a private random value of at least 32 characters using a secure local generator or secret manager, and set `SESSION_COOKIE_SECURE=true` behind HTTPS. Production startup fails if the secret is missing or weak. Do not use Flask's development server for production.
 
 ## Project structure
 
