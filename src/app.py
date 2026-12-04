@@ -1,0 +1,59 @@
+from functools import wraps
+from datetime import date
+from flask import Flask,session,redirect,url_for,request,flash
+from src.config import Config
+from src.controllers.auth_controller import bp as auth_bp
+from src.controllers.profile_controller import bp as profile_bp
+from src.controllers.listing_controller import bp as listing_bp
+from src.controllers.opportunity_controller import bp as opportunity_bp
+from src.controllers.application_controller import bp as application_bp
+from src.controllers.skill_gap_controller import bp as skill_gap_bp
+from src.controllers.notification_controller import bp as notification_bp
+from src.controllers.applicant_controller import bp as applicant_bp
+from src.controllers.interview_controller import bp as interview_bp
+from src.controllers.student_controller import bp as student_bp
+from src.controllers.recruiter_controller import bp as recruiter_bp
+
+
+def create_app(config_class=Config):
+    app=Flask(__name__,template_folder='templates',static_folder='static')
+    app.config.from_object(config_class)
+    @app.context_processor
+    def inject_date():
+        return {'now_date': date.today().isoformat()}
+
+    app.register_blueprint(auth_bp)
+    for bp in (profile_bp,listing_bp,opportunity_bp,application_bp,skill_gap_bp,notification_bp,applicant_bp,interview_bp,student_bp,recruiter_bp): app.register_blueprint(bp)
+
+    @app.before_request
+    def require_role():
+        endpoint=request.endpoint or ''
+        if endpoint.startswith('static') or endpoint in {'auth.login','auth.register'}: return
+        if not session.get('user_id'):
+            flash('Please log in to continue.','error'); return redirect(url_for('auth.login'))
+        if endpoint=='auth.logout': return
+        student_only={'student','skill_gap'}
+        recruiter_only={'recruiter','listing','applicant','interview'}
+        role=endpoint.split('.',1)[0]
+        expected='Student' if role in student_only or endpoint=='profile.student_profile' else 'Recruiter' if role in recruiter_only or endpoint=='profile.recruiter_profile' else None
+        if expected and session.get('role')!=expected:
+            flash('You do not have access to that page.','error')
+            return redirect(url_for('student.dashboard' if session.get('role')=='Student' else 'recruiter.dashboard'))
+
+    @app.errorhandler(413)
+    def file_too_large(_error):
+        flash('The upload is too large. Résumés must be 5 MB or smaller.', 'error')
+        if session.get('role') == 'Student':
+            return redirect(url_for('profile.student_profile'))
+        return 'Request too large.', 413
+
+    @app.route('/')
+    def home():
+        if not session.get('user_id'): return redirect(url_for('auth.login'))
+        return redirect(url_for('student.dashboard' if session['role']=='Student' else 'recruiter.dashboard'))
+
+    return app
+
+app=create_app()
+if __name__=='__main__':
+    app.run(debug=app.config.get('DEBUG',False))
