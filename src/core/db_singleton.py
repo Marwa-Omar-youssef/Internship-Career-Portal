@@ -1,4 +1,6 @@
 """Small MySQL connection pool shared by model classes."""
+from contextlib import contextmanager
+
 import mysql.connector
 from mysql.connector import pooling
 from src.config import Config
@@ -24,6 +26,22 @@ class Database:
             cls.initialize()
         return cls._pool.get_connection()
 
+    @classmethod
+    @contextmanager
+    def transaction(cls):
+        """Share one cursor across related writes and commit or roll back once."""
+        conn = cls.get_connection()
+        cursor = conn.cursor()
+        try:
+            yield cursor
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            cursor.close()
+            conn.close()
+
 
 def query(sql, params=(), *, one=False, all=False):
     """Run a SELECT and return dictionaries; connections always return to pool."""
@@ -42,12 +60,15 @@ def query(sql, params=(), *, one=False, all=False):
 
 
 def execute(sql, params=(), *, commit=True):
+    if commit:
+        with Database.transaction() as cursor:
+            cursor.execute(sql, params)
+            return cursor.lastrowid, cursor.rowcount
+
     conn = Database.get_connection()
     cursor = conn.cursor()
     try:
         cursor.execute(sql, params)
-        if commit:
-            conn.commit()
         return cursor.lastrowid, cursor.rowcount
     except Exception:
         conn.rollback()

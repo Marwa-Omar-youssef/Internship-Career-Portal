@@ -2,6 +2,7 @@ from functools import wraps
 from datetime import date
 from flask import Flask,session,redirect,url_for,request,flash
 from src.config import Config
+from src.core.security import csrf_token, validate_csrf_request
 from src.controllers.auth_controller import bp as auth_bp
 from src.controllers.profile_controller import bp as profile_bp
 from src.controllers.listing_controller import bp as listing_bp
@@ -22,23 +23,48 @@ def create_app(config_class=Config):
     def inject_date():
         return {'now_date': date.today().isoformat()}
 
+    @app.context_processor
+    def inject_csrf_token():
+        return {'csrf_token': csrf_token}
+
     app.register_blueprint(auth_bp)
     for bp in (profile_bp,listing_bp,opportunity_bp,application_bp,skill_gap_bp,notification_bp,applicant_bp,interview_bp,student_bp,recruiter_bp): app.register_blueprint(bp)
 
     @app.before_request
     def require_role():
+        validate_csrf_request()
         endpoint=request.endpoint or ''
         if endpoint.startswith('static') or endpoint in {'auth.login','auth.register'}: return
         if not session.get('user_id'):
             flash('Please log in to continue.','error'); return redirect(url_for('auth.login'))
         if endpoint=='auth.logout': return
-        student_only={'student','skill_gap'}
-        recruiter_only={'recruiter','listing','applicant','interview'}
-        role=endpoint.split('.',1)[0]
-        expected='Student' if role in student_only or endpoint=='profile.student_profile' else 'Recruiter' if role in recruiter_only or endpoint=='profile.recruiter_profile' else None
+        student_only = (
+            'student.', 'skill_gap.', 'application.',
+            'opportunity.',
+        )
+        recruiter_only = (
+            'recruiter.', 'listing.', 'applicant.', 'interview.',
+        )
+        expected = None
+        if endpoint == 'profile.student_profile' or endpoint.startswith(student_only):
+            expected = 'Student'
+        elif endpoint == 'profile.recruiter_profile' or endpoint.startswith(recruiter_only):
+            expected = 'Recruiter'
         if expected and session.get('role')!=expected:
             flash('You do not have access to that page.','error')
             return redirect(url_for('student.dashboard' if session.get('role')=='Student' else 'recruiter.dashboard'))
+        if endpoint == 'student.dashboard':
+            from src.models.student import Student
+            from src.models.user import User
+
+            if Student.by_user(session['user_id']) is None:
+                user = User.get_by_id(session['user_id'])
+                if not user or user.get('role') != 'Student':
+                    session.clear()
+                    flash('Your session is no longer valid. Please log in again.','error')
+                    return redirect(url_for('auth.login'))
+                flash('Your student profile is missing. Please complete your profile.','error')
+                return redirect(url_for('profile.student_profile'))
 
     @app.errorhandler(413)
     def file_too_large(_error):

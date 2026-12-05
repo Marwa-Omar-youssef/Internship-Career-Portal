@@ -14,4 +14,4 @@
 5. Start the app from the project root with `python -m src.app`, then visit `http://127.0.0.1:5000`.
 6. Recruiters and Students can register from the login page. Student résumé PDFs are stored in `uploads/resumes` unless `UPLOAD_FOLDER` is configured.
 
-For deployment, use a production WSGI server behind HTTPS, set a long random `SECRET_KEY`, set `SESSION_COOKIE_SECURE=true`, and ensure the résumé upload directory is writable and backed up. Do not expose the Flask development server to the public internet.
+For deployment, use a production WSGI server behind HTTPS, set `APP_ENV=production`, provide a private random `SECRET_KEY` of at least 32 characters using a secure local generator or secret manager, and set `SESSION_COOKIE_SECURE=true`. Startup without `APP_ENV=development` rejects missing or weak secrets, including when the environment mode is not specified. Store the key in the deployment environment rather than in source control. Local HTTP development can leave `SESSION_COOKIE_SECURE=false`. Ensure the résumé upload directory is writable and backed up. Do not expose the Flask development server to the public internet.
