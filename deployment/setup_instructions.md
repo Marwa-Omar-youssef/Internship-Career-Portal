@@ -9,8 +9,8 @@
    pip install -r requirements.txt
    ```
 
-3. Copy `.env.example` to `.env`. Set `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD` for your MySQL installation. Keep the configured database name as `internship_career_portal` unless your local name differs.
-4. Use the existing database. Do not re-run schema scripts against an existing installation. For a new empty development database only, the schema creates the tables and the seed uses `INSERT IGNORE` for the predefined skills.
+3. Copy `.env.example` to `.env`. Set `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD` for your MySQL installation. Local work must use `DB_NAME=internship_career_portal_test`; do not point the application or tests at `internship_career_portal`.
+4. Use the existing isolated test database. Do not re-run schema scripts against an existing installation. To initialize a new empty test database, follow the isolated schema instructions in README; those instructions substitute the test database name without changing the tracked schema file.
 5. Start the app from the project root with `python -m src.app`, then visit `http://127.0.0.1:5000`.
 6. Recruiters and Students can register from the login page. Student résumé PDFs are stored in `uploads/resumes` unless `UPLOAD_FOLDER` is configured.
 

@@ -35,7 +35,7 @@ def review(application_id):
     from src.models.interview import Interview
     return render_template(
         'applicant/review.html', application=item,
-        available_statuses=sorted(APPLICATION_TRANSITIONS.get(item['status'], set())),
+        available_statuses=sorted(APPLICATION_TRANSITIONS.get(item['status'], set()) - {'Interview Scheduled'}),
         review_groups=REVIEW_GROUP_ORDER,
         notes=EvaluationNote.for_application(application_id,recruiter['recruiter_id']),
         interview=Interview.by_application(application_id),

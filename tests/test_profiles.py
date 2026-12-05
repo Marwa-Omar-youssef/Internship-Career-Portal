@@ -147,20 +147,18 @@ def test_recruiter_profile_is_scoped_to_logged_in_recruiter(monkeypatch):
     assert updates[0][1]['company_name'] == 'New Acme'
 
 
-def test_recruiter_profile_view_creates_missing_profile(monkeypatch):
+def test_recruiter_profile_page_does_not_silently_create_missing_profile(monkeypatch):
     created = []
-    recruiter = {'recruiter_id': 44, 'company_name': 'Riley', 'industry': None,
-                 'description': None, 'contact_information': None}
-    lookups = iter([None, recruiter])
-    monkeypatch.setattr(Recruiter, 'by_user', staticmethod(lambda _user_id: next(lookups)))
-    monkeypatch.setattr(Recruiter, 'create', staticmethod(lambda user_id, name: created.append((user_id, name))))
+    monkeypatch.setattr(Recruiter, 'by_user', staticmethod(lambda _user_id: None))
+    monkeypatch.setattr(Recruiter, 'create', staticmethod(lambda *args: created.append(args)))
     monkeypatch.setattr(User, 'get_by_id', staticmethod(lambda user_id: {
         'user_id': user_id, 'name': 'Riley', 'email': 'riley@example.com',
     }))
 
     response = authenticated_client(role='Recruiter').get('/recruiter/profile')
     assert response.status_code == 200
-    assert created == [(12, 'Riley')]
+    assert b'Add a company name and save it' in response.data
+    assert created == []
 
 
 def test_recruiter_profile_rejects_oversized_company_name(monkeypatch):

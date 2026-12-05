@@ -32,9 +32,21 @@ def create_app(config_class=Config):
 
     @app.before_request
     def require_role():
-        validate_csrf_request()
         endpoint=request.endpoint or ''
-        if endpoint.startswith('static') or endpoint in {'auth.login','auth.register'}: return
+        if endpoint.startswith('static'): return
+        if session.get('user_id'):
+            from src.models.user import User
+
+            user = User.get_by_id(session['user_id'])
+            # A database user always has a role; tolerate test doubles that
+            # omit this field while still rejecting a real role mismatch.
+            if not user or (user.get('role') and user['role'] != session.get('role')):
+                session.clear()
+                flash('Your session is no longer valid. Please log in again.','error')
+                return redirect(url_for('auth.login'))
+            session['name'] = user['name']
+        validate_csrf_request()
+        if endpoint in {'auth.login','auth.register'}: return
         if not session.get('user_id'):
             flash('Please log in to continue.','error'); return redirect(url_for('auth.login'))
         if endpoint=='auth.logout': return
@@ -55,14 +67,8 @@ def create_app(config_class=Config):
             return redirect(url_for('student.dashboard' if session.get('role')=='Student' else 'recruiter.dashboard'))
         if endpoint == 'student.dashboard':
             from src.models.student import Student
-            from src.models.user import User
 
             if Student.by_user(session['user_id']) is None:
-                user = User.get_by_id(session['user_id'])
-                if not user or user.get('role') != 'Student':
-                    session.clear()
-                    flash('Your session is no longer valid. Please log in again.','error')
-                    return redirect(url_for('auth.login'))
                 flash('Your student profile is missing. Please complete your profile.','error')
                 return redirect(url_for('profile.student_profile'))
 

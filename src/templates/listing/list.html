@@ -42,6 +42,7 @@
             method="POST"
             action="{{ url_for('listing.close', listing_id=item.listing_id) }}"
         >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="secondary">
                 Close
             </button>

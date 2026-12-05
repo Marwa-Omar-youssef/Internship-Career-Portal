@@ -37,7 +37,9 @@ class Config:
     DB_PORT = int(os.getenv("DB_PORT", "3306"))
     DB_USER = os.getenv("DB_USER", "root")
     DB_PASSWORD = os.getenv("DB_PASSWORD", "")
-    DB_NAME = os.getenv("DB_NAME", "internship_career_portal")
+    # Default local development to the isolated test database. Deployments must
+    # explicitly provide their own DB_NAME through the environment.
+    DB_NAME = os.getenv("DB_NAME", "internship_career_portal_test")
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(BASE_DIR / "uploads" / "resumes"))
     MAX_CONTENT_LENGTH = 6 * 1024 * 1024  # Allows multipart overhead for one 5 MB résumé.
     SESSION_COOKIE_HTTPONLY = True
