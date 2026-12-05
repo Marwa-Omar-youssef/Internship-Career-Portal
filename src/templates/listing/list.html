@@ -1,1 +1,63 @@
-{% extends 'base.html' %}{% block title %}My listings | ICP{% endblock %}{% block content %}<div class="page-heading"><h1>Your listings</h1><a class="button" href="{{ url_for('listing.form') }}">Create listing</a></div>{% for item in listings %}<article class="panel list-row"><div><h2>{{ item.title }}</h2><p>{{ item.status }} · Deadline {{ item.deadline }} · {{ item.location }}</p></div><div class="actions"><a href="{{ url_for('listing.form',listing_id=item.listing_id) }}">Edit</a><a href="{{ url_for('applicant.board',listing_id=item.listing_id) }}">Applicants</a>{% if item.status!='Closed' %}<form method="post" action="{{ url_for('listing.close',listing_id=item.listing_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">Close</button></form>{% endif %}</div></article>{% else %}<p class="panel">You have not created any listings.</p>{% endfor %}{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block title %}My Listings | ICP{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Your Listings</h1>
+
+    <a class="button" href="{{ url_for('listing.form') }}">
+        Create Listing
+    </a>
+</div>
+
+{% for item in listings %}
+
+<article class="panel list-row">
+
+    <div>
+        <h2>{{ item.title }}</h2>
+
+        <p>
+            {{ item.status }}
+            · Deadline: {{ item.deadline }}
+            · {{ item.location }}
+        </p>
+    </div>
+
+    <div class="actions">
+
+        <a href="{{ url_for('listing.form', listing_id=item.listing_id) }}">
+            Edit
+        </a>
+
+        <a href="{{ url_for('applicant.board', listing_id=item.listing_id) }}">
+            Applicants
+        </a>
+
+        {% if item.status != 'Closed' %}
+        <form
+            method="POST"
+            action="{{ url_for('listing.close', listing_id=item.listing_id) }}"
+        >
+            <button type="submit" class="secondary">
+                Close
+            </button>
+        </form>
+        {% endif %}
+
+    </div>
+
+</article>
+
+{% else %}
+
+<p class="panel">
+    You have not created any listings.
+</p>
+
+{% endfor %}
+
+{% endblock %}

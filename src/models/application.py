@@ -51,12 +51,49 @@ class Application:
         if not row or not can_student_withdraw(row['status']): raise ValueError('Only your Submitted or Under Review applications can be withdrawn.')
         execute("UPDATE applications SET status='Withdrawn' WHERE application_id=%s",(application_id,))
         execute("INSERT INTO notifications (user_id,message) SELECT u.user_id,%s FROM job_listings j JOIN recruiters r USING(recruiter_id) JOIN users u USING(user_id) WHERE j.listing_id=(SELECT listing_id FROM applications WHERE application_id=%s)",(f'An application for {row["title"]} was withdrawn.',application_id))
+    
     @staticmethod
-    def update_group(application_id,recruiter_id,group):
-        if group not in REVIEW_GROUPS: raise ValueError('Invalid review group.')
-        result=execute("UPDATE applications a JOIN job_listings j USING(listing_id) SET a.review_group=%s WHERE a.application_id=%s AND j.recruiter_id=%s",(group,application_id,recruiter_id))
-        if result[1]==0: raise ValueError('Application not found or not owned by you.')
+    def update_group(application_id, recruiter_id, group):
+        if group not in REVIEW_GROUPS:
+            raise ValueError('Invalid review group.')
+
+        owned = query(
+            "SELECT a.application_id FROM applications a "
+            "JOIN job_listings j USING(listing_id) "
+            "WHERE a.application_id=%s AND j.recruiter_id=%s",
+            (application_id, recruiter_id),
+            one=True,
+        )
+
+        if not owned:
+            raise ValueError('Application not found or not owned by you.')
+
+        execute(
+            "UPDATE applications a "
+            "JOIN job_listings j USING(listing_id) "
+            "SET a.review_group=%s "
+            "WHERE a.application_id=%s AND j.recruiter_id=%s",
+            (group, application_id, recruiter_id),
+        )
+    
     @staticmethod
-    def feedback(application_id,recruiter_id,text):
-        result=execute("UPDATE applications a JOIN job_listings j USING(listing_id) SET a.student_feedback=%s WHERE a.application_id=%s AND j.recruiter_id=%s",(text,application_id,recruiter_id))
-        if not result[1]: raise ValueError('Application not found or not owned by you.')
+    def feedback(application_id, recruiter_id, text):
+        owned = query(
+            "SELECT a.application_id FROM applications a "
+            "JOIN job_listings j USING(listing_id) "
+            "WHERE a.application_id=%s AND j.recruiter_id=%s",
+            (application_id, recruiter_id),
+            one=True,
+        )
+
+        if not owned:
+            raise ValueError('Application not found or not owned by you.')
+
+        execute(
+            "UPDATE applications a "
+            "JOIN job_listings j USING(listing_id) "
+            "SET a.student_feedback=%s "
+            "WHERE a.application_id=%s AND j.recruiter_id=%s",
+            (text, application_id, recruiter_id),
+        ) 
+    
