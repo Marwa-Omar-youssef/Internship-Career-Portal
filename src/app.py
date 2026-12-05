@@ -53,6 +53,18 @@ def create_app(config_class=Config):
         if expected and session.get('role')!=expected:
             flash('You do not have access to that page.','error')
             return redirect(url_for('student.dashboard' if session.get('role')=='Student' else 'recruiter.dashboard'))
+        if endpoint == 'student.dashboard':
+            from src.models.student import Student
+            from src.models.user import User
+
+            if Student.by_user(session['user_id']) is None:
+                user = User.get_by_id(session['user_id'])
+                if not user or user.get('role') != 'Student':
+                    session.clear()
+                    flash('Your session is no longer valid. Please log in again.','error')
+                    return redirect(url_for('auth.login'))
+                flash('Your student profile is missing. Please complete your profile.','error')
+                return redirect(url_for('profile.student_profile'))
 
     @app.errorhandler(413)
     def file_too_large(_error):
