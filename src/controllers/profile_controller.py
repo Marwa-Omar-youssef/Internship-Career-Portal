@@ -4,6 +4,7 @@ from uuid import uuid4
 from flask import (Blueprint, abort, current_app, flash, redirect, render_template,
                    request, send_file, session, url_for)
 from werkzeug.utils import secure_filename
+from pypdf import PdfReader
 
 from src.core.db_singleton import Database, query
 from src.models.recruiter import Recruiter
@@ -112,8 +113,15 @@ def _save_resume_upload(student_id):
     if size == 0:
         flash('Résumé file is empty.', 'error')
         return
-    if upload.stream.read(5) != b'%PDF-':
-        flash('The uploaded file is not a valid PDF.', 'error')
+    upload.stream.seek(0)
+    try:
+        pdf = PdfReader(upload.stream, strict=True)
+        if pdf.is_encrypted or not pdf.pages:
+            raise ValueError('PDF is encrypted or has no pages.')
+        if pdf.trailer['/Root'].get('/Type') != '/Catalog':
+            raise ValueError('PDF catalog is missing.')
+    except Exception:
+        flash('The uploaded file is not a valid, readable PDF.', 'error')
         return
 
     upload.stream.seek(0)
@@ -121,8 +129,12 @@ def _save_resume_upload(student_id):
     directory.mkdir(parents=True, exist_ok=True)
     original = secure_filename(upload.filename) or 'resume.pdf'
     stored_path = directory / f'{uuid4().hex}.pdf'
-    upload.save(stored_path)
-    Student.add_resume(student_id, original, str(stored_path))
+    try:
+        upload.save(stored_path)
+        Student.add_resume(student_id, original, str(stored_path))
+    except Exception:
+        stored_path.unlink(missing_ok=True)
+        flash('The résumé could not be saved. Please try again.', 'error')
 
 
 @bp.route('/recruiter/profile', methods=['GET', 'POST'])

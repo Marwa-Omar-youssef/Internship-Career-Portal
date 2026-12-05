@@ -1,3 +1,4 @@
+from datetime import date
 from flask import Blueprint,render_template,request,session,redirect,url_for,flash,abort
 from src.models.job_listing import JobListing
 from src.models.student import Student
@@ -13,7 +14,8 @@ def details(listing_id):
     listing=JobListing.get(listing_id)
     if not listing: abort(404)
     student=Student.by_user(session['user_id']) if session.get('role')=='Student' else None
-    if listing['status']!='Published' and session.get('role')!='Recruiter':
+    unavailable = listing['status'] != 'Published' or str(listing['deadline']) < date.today().isoformat()
+    if unavailable:
         from src.core.db_singleton import query
         saved=query("SELECT favorite_id FROM favorites WHERE student_id=%s AND listing_id=%s",(student['student_id'],listing_id),one=True) if student else None
         applied=__import__('src.models.application',fromlist=['Application']).Application.exists(student['student_id'],listing_id) if student else False

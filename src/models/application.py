@@ -1,5 +1,6 @@
 from src.core.db_singleton import query, execute, Database
 from src.core.business_rules import APPLICATION_TRANSITIONS as TRANSITIONS, REVIEW_GROUPS, can_student_withdraw
+from mysql.connector.errors import IntegrityError
 class Application:
     @staticmethod
     def for_student(student_id):
@@ -17,6 +18,11 @@ class Application:
             cur.execute("INSERT INTO applications (student_id,listing_id,resume_id) VALUES (%s,%s,%s)",(student_id,listing_id,resume_id)); app_id=cur.lastrowid
             cur.execute("INSERT INTO notifications (user_id,message) SELECT user_id,%s FROM recruiters WHERE recruiter_id=%s",(f'New application received for listing #{listing_id}.',recruiter_id))
             conn.commit(); return app_id
+        except IntegrityError as error:
+            conn.rollback()
+            if getattr(error, 'errno', None) == 1062:
+                raise ValueError('You have already applied to this opportunity.') from error
+            raise
         except Exception: conn.rollback(); raise
         finally: cur.close(); conn.close()
     @staticmethod

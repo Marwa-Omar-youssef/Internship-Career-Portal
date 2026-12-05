@@ -40,7 +40,7 @@ def create_app(config_class=Config):
         if endpoint=='auth.logout': return
         student_only = (
             'student.', 'skill_gap.', 'application.',
-            'opportunity.toggle_favorite', 'opportunity.favorites',
+            'opportunity.',
         )
         recruiter_only = (
             'recruiter.', 'listing.', 'applicant.', 'interview.',
