@@ -20,11 +20,14 @@ def form(listing_id=None):
         except ValueError: parsed=None
         if not all((title,description,requirements,location,optype,mode,parsed)) or len(title)>150 or len(location)>100 or optype not in ('Internship','Entry-level Job') or mode not in ('On-site','Remote','Hybrid'):
             flash('Complete all required fields with valid listing details.','error')
-        elif parsed<date.today(): flash('The application deadline must be today or later.','error')
-        elif request.form.get('action')=='publish' and parsed<date.today(): flash('Expired listings cannot be published.','error')
+        elif parsed < date.today(): flash('The application deadline must be today or later.','error')
         else:
             data=(title,description,requirements,optype,location,mode,duration or None,parsed)
-            status='Published' if request.form.get('action')=='publish' else 'Draft'
+            action=request.form.get('action', 'draft')
+            if action not in ('draft', 'publish'):
+                flash('Invalid listing action. Please try again.','error')
+                return render_template('listing/form.html',listing=listing,skills=skills,selected=selected)
+            status='Published' if action=='publish' else 'Draft'
             lid=JobListing.save(recruiter['recruiter_id'],data,[int(x) for x in request.form.getlist('skill_ids') if x.isdigit()],listing_id,status)
             flash('Listing saved.','success'); return redirect(url_for('listing.listings'))
     return render_template('listing/form.html',listing=listing,skills=skills,selected=selected)
