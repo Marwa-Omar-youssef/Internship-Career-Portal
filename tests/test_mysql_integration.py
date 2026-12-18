@@ -78,14 +78,27 @@ def test_mysql_recruiter_to_student_recruitment_journey(tmp_path):
         assert selected_database == 'internship_career_portal_test'
 
         # Reproduce the reported account/profile mapping against the same
-        # connection target before creating any integration-owned data.
+        # connection target before creating any integration-owned data. The
+        # seeded recruiter is found by e-mail, so the check does not depend on
+        # the auto-increment IDs of one particular database.
         from src.models.recruiter import Recruiter
-        known_recruiter = Recruiter.by_user(11)
-        assert known_recruiter and known_recruiter['recruiter_id'] == 3
+        seeded = Database.get_connection()
+        seeded_cursor = seeded.cursor()
+        seeded_cursor.execute(
+            'SELECT u.user_id, r.recruiter_id FROM users u JOIN recruiters r USING(user_id) '
+            "WHERE u.email='recruiter.nour@example.test'"
+        )
+        seeded_row = seeded_cursor.fetchone()
+        seeded_cursor.close()
+        seeded.close()
+        assert seeded_row, 'Load deployment/db/seed.sql into the test database first.'
+        seeded_user_id, seeded_recruiter_id = seeded_row
+        known_recruiter = Recruiter.by_user(seeded_user_id)
+        assert known_recruiter and known_recruiter['recruiter_id'] == seeded_recruiter_id
         known_account_client = app.test_client()
         known_account_client.get('/login')
         with known_account_client.session_transaction() as session:
-            session.update(user_id=11, role='Recruiter', name='Verified Recruiter')
+            session.update(user_id=seeded_user_id, role='Recruiter', name='Verified Recruiter')
         assert known_account_client.get('/recruiter').status_code == 200
 
         suffix = uuid4().hex
@@ -362,77 +375,98 @@ def test_mysql_recruiter_to_student_recruitment_journey(tmp_path):
                     cursor.execute('DELETE FROM skills WHERE skill_id=%s', (skill_id,))
 
 
-def test_existing_relative_resume_opens_for_owner_and_applicant_recruiter():
+def test_existing_relative_resume_opens_for_owner_and_applicant_recruiter(tmp_path):
+    """A résumé stored with a relative path opens for its owner and for the
+    recruiter it was sent to, and stays hidden from everyone else.
+
+    The test creates its own accounts, listing, application and PDF, so it
+    runs on any freshly seeded test database and cleans up after itself.
+    """
     if os.getenv('ICP_MYSQL_INTEGRATION') != '1':
         pytest.skip('Set ICP_MYSQL_INTEGRATION=1 to opt into live résumé-route checks.')
     if Config.DB_NAME != 'internship_career_portal_test':
         pytest.fail('Résumé-route test refused: DB_NAME must be internship_career_portal_test.')
 
-    from src.config import BASE_DIR
+    from src.models.application import Application
+    from src.models.student import Student
 
+    upload_root = tmp_path / 'resumes'
+    upload_root.mkdir()
     app = create_app(IntegrationConfig)
+    app.config['UPLOAD_FOLDER'] = str(upload_root)
+    suffix = uuid4().hex
+    password = f'ICP-{suffix}-Pass123!'
+    user_ids, listing_ids = [], []
+
     with app.app_context():
         conn = Database.get_connection()
         cursor = conn.cursor(dictionary=True)
         cursor.execute('SELECT DATABASE() AS db_name')
         assert cursor.fetchone()['db_name'] == 'internship_career_portal_test'
-        cursor.execute(
-            "SELECT r.resume_id,r.file_name,r.file_path,s.user_id student_user_id, "
-            "recruiter_user.user_id recruiter_user_id "
-            "FROM resumes r JOIN students s USING(student_id) "
-            "JOIN applications a USING(resume_id,student_id) "
-            "JOIN job_listings j USING(listing_id) "
-            "JOIN recruiters recruiter USING(recruiter_id) "
-            "JOIN users recruiter_user ON recruiter_user.user_id=recruiter.user_id "
-            "WHERE r.file_path NOT LIKE '/%' ORDER BY r.resume_id LIMIT 1"
-        )
-        resume = cursor.fetchone()
-        assert resume, 'Test DB must contain an existing relative-path résumé attached to an application.'
-        cursor.execute(
-            'SELECT user_id FROM users WHERE role=\'Student\' AND user_id<>%s ORDER BY user_id LIMIT 1',
-            (resume['student_user_id'],),
-        )
-        other_student_user_id = cursor.fetchone()['user_id']
-        cursor.execute(
-            "SELECT rec.user_id FROM recruiters rec WHERE rec.recruiter_id NOT IN "
-            "(SELECT j.recruiter_id FROM applications a JOIN job_listings j USING(listing_id) "
-            "WHERE a.resume_id=%s) ORDER BY rec.user_id LIMIT 1",
-            (resume['resume_id'],),
-        )
-        other_recruiter_user_id = cursor.fetchone()['user_id']
         cursor.close()
         conn.close()
 
-    stored_file = (BASE_DIR / resume['file_path']).resolve(strict=True)
-    pdf_content = stored_file.read_bytes()
-    assert pdf_content.startswith(b'%PDF-')
+        try:
+            def register(role, label):
+                user_id, errors = User.register(
+                    f'Résumé {label}', f'resume-{label}-{suffix}@example.test', password,
+                    role, f'Résumé Co {label} {suffix[:8]}' if role == 'Recruiter' else '',
+                )
+                assert user_id and not errors, errors
+                user_ids.append(user_id)
+                return user_id
 
-    def client_for(role, user_id):
-        client = app.test_client()
-        client.get('/login')
-        with client.session_transaction() as session:
-            session.update(user_id=user_id, role=role, name='Résumé Integration User')
-        return client
+            student_user_id = register('Student', 'student-owner')
+            other_student_user_id = register('Student', 'student-other')
+            recruiter_user_id = register('Recruiter', 'recruiter-owner')
+            other_recruiter_user_id = register('Recruiter', 'recruiter-other')
+            student_id = Student.by_user(student_user_id)['student_id']
+            recruiter_id = Recruiter.by_user(recruiter_user_id)['recruiter_id']
 
-    student_response = client_for('Student', resume['student_user_id']).get(
-        f"/resume/{resume['resume_id']}"
-    )
-    assert student_response.status_code == 200
-    assert student_response.mimetype == 'application/pdf'
-    assert student_response.data == pdf_content
+            listing_id = JobListing.save(recruiter_id, (
+                f'Résumé route check {suffix[:8]}', 'Description', 'Requirements', 'Internship',
+                'Cairo', 'Remote', None, date.today() + timedelta(days=14),
+            ), [], None, 'Published')
+            listing_ids.append(listing_id)
 
-    recruiter_response = client_for('Recruiter', resume['recruiter_user_id']).get(
-        f"/resume/{resume['resume_id']}"
-    )
-    assert recruiter_response.status_code == 200
-    assert recruiter_response.mimetype == 'application/pdf'
-    assert recruiter_response.data == pdf_content
+            # Stored the way older rows were: a path relative to upload storage.
+            relative_name = f'itest-{suffix}.pdf'
+            pdf_content = _pdf_bytes().getvalue()
+            (upload_root / relative_name).write_bytes(pdf_content)
+            resume_id = Student.add_resume(student_id, 'relative-cv.pdf', relative_name)
+            Application.submit(student_id, listing_id, resume_id)
+            assert pdf_content.startswith(b'%PDF-')
 
-    unauthorized_student = client_for('Student', other_student_user_id).get(
-        f"/resume/{resume['resume_id']}"
-    )
-    unauthorized_recruiter = client_for('Recruiter', other_recruiter_user_id).get(
-        f"/resume/{resume['resume_id']}"
-    )
-    assert unauthorized_student.status_code == 404
-    assert unauthorized_recruiter.status_code == 404
+            def client_for(role, user_id):
+                client = app.test_client()
+                client.get('/login')
+                with client.session_transaction() as session:
+                    session.update(user_id=user_id, role=role, name='Résumé Integration User')
+                return client
+
+            student_response = client_for('Student', student_user_id).get(f'/resume/{resume_id}')
+            assert student_response.status_code == 200
+            assert student_response.mimetype == 'application/pdf'
+            assert student_response.data == pdf_content
+
+            recruiter_response = client_for('Recruiter', recruiter_user_id).get(f'/resume/{resume_id}')
+            assert recruiter_response.status_code == 200
+            assert recruiter_response.mimetype == 'application/pdf'
+            assert recruiter_response.data == pdf_content
+
+            unauthorized_student = client_for('Student', other_student_user_id).get(f'/resume/{resume_id}')
+            unauthorized_recruiter = client_for('Recruiter', other_recruiter_user_id).get(f'/resume/{resume_id}')
+            assert unauthorized_student.status_code == 404
+            assert unauthorized_recruiter.status_code == 404
+        finally:
+            # All cleanup is scoped to IDs created by this test.
+            with Database.transaction() as cleanup:
+                for owned_listing_id in listing_ids:
+                    cleanup.execute('DELETE FROM applications WHERE listing_id=%s', (owned_listing_id,))
+                    cleanup.execute('DELETE FROM job_listings WHERE listing_id=%s', (owned_listing_id,))
+                for user_id in user_ids:
+                    cleanup.execute('DELETE FROM notifications WHERE user_id=%s', (user_id,))
+                    cleanup.execute('DELETE FROM resumes WHERE student_id IN (SELECT student_id FROM students WHERE user_id=%s)', (user_id,))
+                    cleanup.execute('DELETE FROM students WHERE user_id=%s', (user_id,))
+                    cleanup.execute('DELETE FROM recruiters WHERE user_id=%s', (user_id,))
+                    cleanup.execute('DELETE FROM users WHERE user_id=%s', (user_id,))

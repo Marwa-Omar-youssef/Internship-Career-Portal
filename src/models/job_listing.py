@@ -1,4 +1,5 @@
 from src.core.db_singleton import query, execute, Database
+from src.core.business_rules import can_change_listing_status
 
 class JobListing:
     @staticmethod
@@ -33,6 +34,7 @@ class JobListing:
                 current=cur.fetchone()
                 if not current: raise ValueError('Listing not found or not owned by you.')
                 if current[1]=='Closed': raise ValueError('Closed listings cannot be edited or published again.')
+                if not can_change_listing_status(current[1],status): raise ValueError('Published listings cannot be moved back to Draft. Save your changes as published, or close the listing.')
                 cur.execute("UPDATE job_listings SET title=%s,description=%s,requirements=%s,opportunity_type=%s,location=%s,work_mode=%s,duration=%s,deadline=%s,status=%s WHERE listing_id=%s AND recruiter_id=%s",(*data,status,listing_id,recruiter_id))
                 lid=listing_id
                 cur.execute("DELETE FROM listing_skills WHERE listing_id=%s",(lid,))

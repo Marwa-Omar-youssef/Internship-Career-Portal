@@ -55,6 +55,8 @@ def form(listing_id=None):
             action=request.form.get('action', 'draft')
             if action not in ('draft', 'publish'):
                 flash('Invalid listing action. Please try again.','error')
+            elif listing and action=='draft' and listing['status']=='Published':
+                flash('Published listings cannot be moved back to Draft. Save your changes as published, or close the listing.','error')
             else:
                 status='Published' if action=='publish' else 'Draft'
                 try:

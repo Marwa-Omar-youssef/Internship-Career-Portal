@@ -51,6 +51,10 @@ class Config:
     # Default local development to the isolated test database. Deployments must
     # explicitly provide their own DB_NAME through the environment.
     DB_NAME = os.getenv("DB_NAME", "internship_career_portal_test")
+    # Connections per app process (mysql-connector allows 1-32). Requests wait up
+    # to DB_POOL_TIMEOUT seconds for a free connection instead of failing at once.
+    DB_POOL_SIZE = min(max(_env_non_negative_int("DB_POOL_SIZE", 10), 1), 32)
+    DB_POOL_TIMEOUT = _env_non_negative_int("DB_POOL_TIMEOUT", 10)
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(BASE_DIR / "uploads" / "resumes"))
     MAX_CONTENT_LENGTH = 6 * 1024 * 1024  # Allows multipart overhead for one 5 MB résumé.
     SESSION_COOKIE_HTTPONLY = True
