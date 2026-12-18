@@ -71,7 +71,7 @@
   <div style="margin-top:6mm;font-size:10pt">Repository: github.com/Marwa-Omar-youssef/Internship-Career-Portal</div>
 </div>
 
-<div class="team"><b>TEAM TO WRITE — before submission:</b> every member must be able to explain every item below in the lab discussion. Read this report, reword anything that does not match your own understanding, add the CI screenshot in Section 5, and check the pull-request links in Section 6. Then rebuild the PDF (command in the HTML source) and delete this note.</div>
+<div class="team"><b>TEAM TO WRITE — before submission:</b> every member must be able to explain every item below in the lab discussion. Read this report, reword anything that does not match your own understanding, add the CI screenshot in Section 5, and fill in the merged <code>main</code> commit in Section 6. Then rebuild the PDF (command in the HTML source) and delete this note.</div>
 
 <h2>1. Claimed bonus checklist</h2>
 <table>
@@ -140,7 +140,18 @@
 
 <h2>6. GitHub workflow and branch retention</h2>
 <p>All bonus work is on the six <code>bonus/*</code> branches listed in Section 1, separate from the Phase 5 baseline on <code>phase5/integration</code>. They are merged into <code>main</code> through descriptive pull requests, and no bonus or work branch is deleted after merging.</p>
-<div class="team"><b>TEAM TO WRITE:</b> the pull-request numbers and links, and the commit of <code>main</code> that the Bonus ZIP was built from.</div>
+<p>Pull requests into <code>main</code>, merged in this order:</p>
+<table>
+<tr><th>PR</th><th>Branch</th><th>Item</th></tr>
+<tr><td>#6 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/6)</td><td><code>phase5/integration</code></td><td>Phase 5 baseline (base of the bonus branches)</td></tr>
+<tr><td>#7 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/7)</td><td><code>bonus/app-factory</code></td><td>1B</td></tr>
+<tr><td>#8 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/8)</td><td><code>bonus/repository-pattern</code></td><td>1C</td></tr>
+<tr><td>#9 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/9)</td><td><code>bonus/design-patterns</code></td><td>1D</td></tr>
+<tr><td>#10 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/10)</td><td><code>bonus/blueprints</code></td><td>1A</td></tr>
+<tr><td>#11 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/11)</td><td><code>bonus/test-coverage</code></td><td>3</td></tr>
+<tr><td>#12 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/12)</td><td><code>bonus/req-evolution</code></td><td>2</td></tr>
+</table>
+<div class="team"><b>TEAM TO WRITE:</b> after merging, the commit of <code>main</code> that the Bonus ZIP was built from (<code>scripts/make_bonus_zip.sh</code> prints it).</div>
 
 </body>
 </html>
