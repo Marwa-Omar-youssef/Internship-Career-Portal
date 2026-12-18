@@ -1,28 +1,31 @@
-from src.core.db_singleton import Database, query, execute
+from src.repositories.base import Repository
+from src.repositories.recruiter_repository import RecruiterRepository
+
+
 class Recruiter:
     @staticmethod
-    def by_user(user_id): return query("SELECT * FROM recruiters WHERE user_id=%s", (user_id,), one=True)
+    def by_user(user_id): return RecruiterRepository.find_by_user(user_id)
+
     @staticmethod
     def create(user_id, company, cursor=None):
-        if cursor is None:
-            return execute(
-                "INSERT INTO recruiters (user_id,company_name) VALUES (%s,%s)",
-                (user_id,company),
-            )[0]
-        cursor.execute(
-            "INSERT INTO recruiters (user_id,company_name) VALUES (%s,%s)",
-            (user_id,company),
-        )
-        return cursor.lastrowid
+        return RecruiterRepository.insert(user_id, company, cursor)
+
     @staticmethod
     def update(recruiter_id, data, cursor=None):
-        if cursor is None:
-            with Database.transaction() as transaction_cursor:
-                Recruiter.update(recruiter_id, data, transaction_cursor)
-            return
+        RecruiterRepository.update(recruiter_id, data, cursor)
 
-        cursor.execute(
-            "UPDATE recruiters SET company_name=%s,industry=%s,description=%s,contact_information=%s WHERE recruiter_id=%s",
-            (data['company_name'], data['industry'], data['description'],
-             data['contact_information'], recruiter_id),
-        )
+    @staticmethod
+    def save_profile(user_id, name, email, recruiter, data):
+        """FR-04: account details and company profile are saved together or not at all.
+
+        Creates the company row if this recruiter has none yet.
+        Raises DuplicateEmailError if the e-mail belongs to another account.
+        """
+        from src.models.user import User
+
+        with Repository.transaction() as cursor:
+            User.update_profile(user_id, name, email, cursor)
+            if recruiter is None:
+                Recruiter.create(user_id, data['company_name'], cursor)
+            else:
+                Recruiter.update(recruiter['recruiter_id'], data, cursor)

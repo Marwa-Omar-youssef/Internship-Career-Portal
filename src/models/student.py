@@ -1,41 +1,40 @@
-from src.core.db_singleton import Database, query, execute
+from src.repositories.base import Repository
+from src.repositories.student_repository import StudentRepository
+
 
 class Student:
     @staticmethod
     def by_user(user_id):
-        return query("SELECT * FROM students WHERE user_id=%s", (user_id,), one=True)
+        return StudentRepository.find_by_user(user_id)
 
     @staticmethod
     def create(user_id):
-        return execute("INSERT INTO students (user_id) VALUES (%s)", (user_id,))[0]
+        return StudentRepository.insert(user_id)
 
     @staticmethod
     def update(student_id, fields, skill_ids, cursor=None):
-        if cursor is None:
-            with Database.transaction() as transaction_cursor:
-                Student.update(student_id, fields, skill_ids, transaction_cursor)
-            return
+        StudentRepository.update(student_id, fields, skill_ids, cursor)
 
-        cursor.execute(
-            "UPDATE students SET university=%s,major=%s,graduation_year=%s,career_interests=%s WHERE student_id=%s",
-            (fields['university'], fields['major'], fields['graduation_year'] or None,
-             fields['career_interests'], student_id),
-        )
-        cursor.execute("DELETE FROM student_skills WHERE student_id=%s", (student_id,))
-        for skill_id in skill_ids:
-            cursor.execute(
-                "INSERT IGNORE INTO student_skills (student_id,skill_id) VALUES (%s,%s)",
-                (student_id, skill_id),
-            )
+    @staticmethod
+    def save_profile(user_id, name, email, student_id, fields, skill_ids):
+        """FR-03: account details, academic details and skills are saved together or not at all.
+
+        Raises DuplicateEmailError if the e-mail belongs to another account.
+        """
+        from src.models.user import User
+
+        with Repository.transaction() as cursor:
+            User.update_profile(user_id, name, email, cursor)
+            Student.update(student_id, fields, skill_ids, cursor)
 
     @staticmethod
     def skills(student_id):
-        return query("SELECT s.skill_id,s.skill_name FROM skills s JOIN student_skills ss USING(skill_id) WHERE ss.student_id=%s ORDER BY s.skill_name", (student_id,), all=True)
+        return StudentRepository.skills(student_id)
 
     @staticmethod
     def resumes(student_id):
-        return query("SELECT * FROM resumes WHERE student_id=%s ORDER BY uploaded_at DESC", (student_id,), all=True)
+        return StudentRepository.resumes(student_id)
 
     @staticmethod
     def add_resume(student_id, filename, path):
-        return execute("INSERT INTO resumes (student_id,file_name,file_path) VALUES (%s,%s,%s)", (student_id, filename, path))[0]
+        return StudentRepository.add_resume(student_id, filename, path)

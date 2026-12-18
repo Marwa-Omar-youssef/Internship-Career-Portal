@@ -9,7 +9,7 @@ import pytest
 
 from src.app import create_app
 from src.core.db_singleton import Database
-from src.models import favorite as favorite_module
+from src.repositories import favorite_repository as favorite_module  # SQL lives in the repository (Bonus 1C)
 from src.models.application import Application
 from src.models.favorite import Favorite
 from src.models.job_listing import JobListing

@@ -1,4 +1,6 @@
-from src.core.db_singleton import query
+from src.repositories.skill_repository import SkillRepository
+
+
 class Skill:
     @staticmethod
-    def all(): return query("SELECT skill_id,skill_name FROM skills ORDER BY skill_name", all=True)
+    def all(): return SkillRepository.all()
