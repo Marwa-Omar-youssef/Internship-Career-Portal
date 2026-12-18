@@ -47,4 +47,8 @@ class JobListing:
     @staticmethod
     def owned(listing_id,recruiter_id): return query("SELECT * FROM job_listings WHERE listing_id=%s AND recruiter_id=%s",(listing_id,recruiter_id),one=True)
     @staticmethod
+    def close(listing_id,recruiter_id):
+        """Close a recruiter's own listing (FR-05); returns True when a row was changed."""
+        return execute("UPDATE job_listings SET status='Closed' WHERE listing_id=%s AND recruiter_id=%s AND status<>'Closed'",(listing_id,recruiter_id))[1]>0
+    @staticmethod
     def owned_all(recruiter_id): return query("SELECT * FROM job_listings WHERE recruiter_id=%s ORDER BY listing_id DESC",(recruiter_id,),all=True)

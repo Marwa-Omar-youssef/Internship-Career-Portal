@@ -7,13 +7,13 @@
   <label>Filter by application status
     <select name="status">
       <option value="">All statuses</option>
-      {% for status in ['Submitted','Under Review','Shortlisted','Interview Scheduled','Accepted','Rejected','Withdrawn'] %}
-      <option value="{{ status }}" {% if request.args.get('status') == status %}selected{% endif %}>{{ status }}</option>
+      {% for status in statuses %}
+      <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
       {% endfor %}
     </select>
   </label>
   <button type="submit">Apply filter</button>
-  {% if request.args.get('status') %}<a class="button secondary" href="{{ url_for('applicant.board', listing_id=listing.listing_id) }}">Clear</a>{% endif %}
+  {% if selected_status %}<a class="button secondary" href="{{ url_for('applicant.board', listing_id=listing.listing_id) }}">Clear</a>{% endif %}
 </form>
 <div class="shortlist-board">
 {% for group_name, group_applications in groups.items() %}
