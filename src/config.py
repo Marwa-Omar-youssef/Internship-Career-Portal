@@ -8,27 +8,32 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-def _secret_key_from_environment():
-    secret_key = os.getenv("SECRET_KEY", "").strip()
-    environment = os.getenv("APP_ENV", os.getenv("FLASK_ENV", "")).strip().lower()
-    is_development = environment == "development"
-    placeholders = {
-        "change-this-before-deployment",
-        "replace-with-a-long-random-value",
-        "your-secret-key",
-    }
+PLACEHOLDER_SECRET_KEYS = {
+    "change-this-before-deployment",
+    "replace-with-a-long-random-value",
+    "your-secret-key",
+}
 
-    if is_development and not secret_key:
-        # Local development can start without a configured key; it changes on restart.
-        return secrets.token_hex(32)
 
+def _validated_secret_key(secret_key):
+    """Return secret_key if it is strong enough for a deployment, else stop."""
+    secret_key = (secret_key or "").strip()
     if (len(secret_key) < 32 or len(set(secret_key)) < 12
-            or secret_key.lower() in placeholders):
+            or secret_key.lower() in PLACEHOLDER_SECRET_KEYS):
         raise RuntimeError(
             "Set APP_ENV=development for local use, or configure a private SECRET_KEY "
             "with at least 32 characters."
         )
     return secret_key
+
+
+def _secret_key_from_environment():
+    secret_key = os.getenv("SECRET_KEY", "").strip()
+    environment = os.getenv("APP_ENV", os.getenv("FLASK_ENV", "")).strip().lower()
+    if environment == "development" and not secret_key:
+        # Local development can start without a configured key; it changes on restart.
+        return secrets.token_hex(32)
+    return _validated_secret_key(secret_key)
 
 
 def _env_flag(name, default="false"):
@@ -43,7 +48,18 @@ def _env_non_negative_int(name, default):
 
 
 class Config:
-    SECRET_KEY = _secret_key_from_environment()
+    """Settings shared by every environment.
+
+    Nothing here is checked when the module is imported: create_app() picks one
+    of the environment classes below and validates it (Application Factory).
+    """
+    ENV_NAME = "base"
+    DEBUG = False
+    TESTING = False
+    # A strong key is required in production; development and testing may run
+    # without one and then get a random key that changes on restart.
+    REQUIRE_STRONG_SECRET = False
+    SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
     DB_HOST = os.getenv("DB_HOST", "localhost")
     DB_PORT = int(os.getenv("DB_PORT", "3306"))
     DB_USER = os.getenv("DB_USER", "root")
@@ -68,3 +84,44 @@ class Config:
     TRUST_PROXY = _env_flag("TRUST_PROXY")
     # Strict-Transport-Security max-age, sent only on HTTPS responses; 0 disables it.
     HSTS_MAX_AGE = _env_non_negative_int("HSTS_MAX_AGE", 31536000)
+
+
+class DevelopmentConfig(Config):
+    """Local development with the Flask debugger; uses the _test database by default."""
+    ENV_NAME = "development"
+    DEBUG = True
+
+
+class TestingConfig(Config):
+    """Automated tests: always an isolated database whose name ends in _test."""
+    ENV_NAME = "testing"
+    TESTING = True
+    DB_NAME = os.getenv("TEST_DB_NAME", "internship_career_portal_test")
+
+
+class ProductionConfig(Config):
+    """Docker / server deployment: needs a strong SECRET_KEY and an explicit DB_NAME."""
+    ENV_NAME = "production"
+    REQUIRE_STRONG_SECRET = True
+
+
+CONFIG_BY_NAME = {
+    "development": DevelopmentConfig,
+    "testing": TestingConfig,
+    "production": ProductionConfig,
+}
+
+
+def get_config(config_name=None):
+    """Return the settings class for 'development', 'testing' or 'production'.
+
+    Without a name, APP_ENV (or FLASK_ENV) decides; when neither is set the
+    safest choice, production, is used.
+    """
+    name = (config_name or os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or "production")
+    name = name.strip().lower()
+    if name not in CONFIG_BY_NAME:
+        raise ValueError(
+            f"Unknown configuration {name!r}; use one of: {', '.join(CONFIG_BY_NAME)}."
+        )
+    return CONFIG_BY_NAME[name]

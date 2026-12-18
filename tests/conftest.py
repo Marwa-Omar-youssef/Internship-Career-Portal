@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-os.environ['APP_ENV'] = 'development'
+os.environ['APP_ENV'] = 'testing'  # Bonus 1B: the app factory's testing configuration
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:

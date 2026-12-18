@@ -69,6 +69,8 @@ CSAI 203 – Introduction to Software Engineering, Fall 2026, Zewail City.
 
 5. Open `http://127.0.0.1:5000`. Create a Student or Recruiter account.
 
+Configuration uses the Application Factory pattern: `create_app(config_name)` in `src/app.py` builds the app with `DevelopmentConfig`, `TestingConfig` (always a `_test` database) or `ProductionConfig` from `src/config.py`, chosen by `APP_ENV`. See `docs/bonus/README.md`.
+
 Uploaded résumés are stored under `uploads/resumes` by default. This directory is created as needed and should be writable by the app. For production, set `APP_ENV=production`, set `SECRET_KEY` to a private random value of at least 32 characters using a secure local generator or secret manager, and set `SESSION_COOKIE_SECURE=true` behind HTTPS. Production startup fails if the secret is missing or weak. Do not use Flask's development server for production.
 
 ## Run with Docker
