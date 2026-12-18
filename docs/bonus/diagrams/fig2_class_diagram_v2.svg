@@ -1,0 +1,507 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1880" viewBox="0 0 2400 1880"><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#333" stroke-width="1.3"/></marker>
+<marker id="hollow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L13,7 L0,14 z" fill="#fff" stroke="#333" stroke-width="1.2"/></marker>
+<marker id="diamond" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="15" markerHeight="10" orient="auto"><path d="M1,5 L8,1 L15,5 L8,9 z" fill="#333"/></marker>
+</defs><rect width="100%" height="100%" fill="#fff"/><text x="1200.0" y="26" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Figure 2 (v2.0): Detailed class diagram – MVC with Blueprints, Application Factory, Repository layer and design patterns</text>
+<rect x="30" y="70" width="540" height="410" rx="6" fill="none" stroke="#5b86b0" stroke-width="1.5" stroke-dasharray="7,4"/>
+<rect x="30" y="52" width="260" height="20" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="38" y="66" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#222">View layer – Jinja2 templates (src/templates)</text>
+<rect x="45" y="92" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="170" y="105" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="170" y="119" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">LoginView</text>
+<rect x="307" y="92" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="432" y="105" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="432" y="119" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">RegisterView</text>
+<rect x="45" y="134" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="170" y="147" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="170" y="161" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">StudentDashboardView</text>
+<rect x="307" y="134" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="432" y="147" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="432" y="161" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">StudentProfileView</text>
+<rect x="45" y="176" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="170" y="189" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="170" y="203" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">OpportunityListView</text>
+<rect x="307" y="176" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="432" y="189" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="432" y="203" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">OpportunityDetailsView</text>
+<rect x="45" y="218" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="170" y="231" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="170" y="245" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">FavoritesView</text>
+<rect x="307" y="218" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="432" y="231" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="432" y="245" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">SkillGapView</text>
+<rect x="45" y="260" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="170" y="273" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="170" y="287" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ApplyConfirmView</text>
+<rect x="307" y="260" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="432" y="273" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="432" y="287" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">MyApplicationsView</text>
+<rect x="45" y="302" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="170" y="315" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="170" y="329" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">RecruiterDashboardView</text>
+<rect x="307" y="302" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="432" y="315" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="432" y="329" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">CompanyProfileView</text>
+<rect x="45" y="344" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="170" y="357" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="170" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ListingListView</text>
+<rect x="307" y="344" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="432" y="357" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="432" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ListingFormView</text>
+<rect x="45" y="386" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="170" y="399" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="170" y="413" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ApplicantsBoardView</text>
+<rect x="307" y="386" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="432" y="399" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="432" y="413" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ApplicationReviewView</text>
+<rect x="45" y="428" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="170" y="441" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="170" y="455" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">InterviewFormView</text>
+<rect x="307" y="428" width="250" height="34" rx="3" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="432" y="441" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«View»</text>
+<text x="432" y="455" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">NotificationsView</text>
+<rect x="600" y="70" width="560" height="410" rx="6" fill="none" stroke="#777777" stroke-width="1.5" stroke-dasharray="7,4"/>
+<rect x="600" y="52" width="260" height="20" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="608" y="66" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#222">1B Application Factory (src/app.py, src/config.py)</text>
+<rect x="615" y="92" width="260" height="126" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="745.0" y="106" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«factory function»</text>
+<text x="745.0" y="121" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">create_app</text>
+<line x1="615" y1="128" x2="875" y2="128" stroke="#777777" stroke-width="1.2"/>
+<text x="621" y="144" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ config_name: str | class</text>
+<line x1="615" y1="149" x2="875" y2="149" stroke="#777777" stroke-width="1.2"/>
+<text x="621" y="164" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ create_app(config_name): Flask</text>
+<text x="621" y="178" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">- _check_configuration(app, cls)</text>
+<text x="621" y="192" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ register_blueprints(app)</text>
+<text x="621" y="206" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ before_request: role and CSRF guard</text>
+<rect x="890" y="92" width="255" height="112" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="1017.5" y="106" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«settings»</text>
+<text x="1017.5" y="121" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Config</text>
+<line x1="890" y1="128" x2="1145" y2="128" stroke="#777777" stroke-width="1.2"/>
+<text x="896" y="144" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">DB_HOST, DB_NAME, DB_POOL_SIZE</text>
+<text x="896" y="158" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">UPLOAD_FOLDER, SECRET_KEY</text>
+<text x="896" y="172" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">REQUIRE_STRONG_SECRET = False</text>
+<line x1="890" y1="177" x2="1145" y2="177" stroke="#777777" stroke-width="1.2"/>
+<text x="896" y="192" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ get_config(name): type</text>
+<rect x="615" y="300" width="170" height="58" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="700.0" y="317" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">DevelopmentConfig</text>
+<line x1="615" y1="324" x2="785" y2="324" stroke="#777777" stroke-width="1.2"/>
+<text x="621" y="340" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">DEBUG = True</text>
+<line x1="615" y1="345" x2="785" y2="345" stroke="#777777" stroke-width="1.2"/>
+<rect x="800" y="300" width="175" height="72" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="887.5" y="317" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">TestingConfig</text>
+<line x1="800" y1="324" x2="975" y2="324" stroke="#777777" stroke-width="1.2"/>
+<text x="806" y="340" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">TESTING = True</text>
+<text x="806" y="354" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">DB_NAME = *_test</text>
+<line x1="800" y1="359" x2="975" y2="359" stroke="#777777" stroke-width="1.2"/>
+<rect x="990" y="300" width="160" height="72" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="1070.0" y="317" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ProductionConfig</text>
+<line x1="990" y1="324" x2="1150" y2="324" stroke="#777777" stroke-width="1.2"/>
+<text x="996" y="340" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">REQUIRE_STRONG_SECRET</text>
+<text x="996" y="354" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">  = True</text>
+<line x1="990" y1="359" x2="1150" y2="359" stroke="#777777" stroke-width="1.2"/>
+<polyline points="700,300 700,270 1017,270 1017,222" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#hollow)"/>
+<polyline points="887,300 887,270 1017,270 1017,222" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#hollow)"/>
+<polyline points="1070,300 1070,270 1017,270 1017,222" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#hollow)"/>
+<line x1="875" y1="140" x2="890" y2="140" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="745" y="420" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">create_app(&quot;development&quot; | &quot;testing&quot; | &quot;production&quot;)</text>
+<text x="745" y="438" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">returns a new, independently configured Flask app</text>
+<rect x="1190" y="70" width="1180" height="410" rx="6" fill="none" stroke="#c9852f" stroke-width="1.5" stroke-dasharray="7,4"/>
+<rect x="1190" y="52" width="260" height="20" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1198" y="66" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#222">1A Controller layer – Flask Blueprints by domain (src/controllers)</text>
+<rect x="1205" y="92" width="280" height="92" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1345.0" y="106" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint auth»</text>
+<text x="1345.0" y="121" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">AuthController</text>
+<line x1="1205" y1="128" x2="1485" y2="128" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1211" y="144" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ register()</text>
+<text x="1211" y="158" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ login()</text>
+<text x="1211" y="172" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ logout()</text>
+<rect x="1495" y="92" width="280" height="64" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1635.0" y="106" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint student»</text>
+<text x="1635.0" y="121" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">StudentController</text>
+<line x1="1495" y1="128" x2="1775" y2="128" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1501" y="144" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ dashboard()</text>
+<rect x="1785" y="92" width="280" height="106" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1925.0" y="106" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint student»</text>
+<text x="1925.0" y="121" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">OpportunityController</text>
+<line x1="1785" y1="128" x2="2065" y2="128" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1791" y="144" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ index()  [FR-21 sort]</text>
+<text x="1791" y="158" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ details(id)</text>
+<text x="1791" y="172" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ toggle_favorite(id)</text>
+<text x="1791" y="186" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ favorites()  [FR-23]</text>
+<rect x="2075" y="92" width="280" height="106" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="2215.0" y="106" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint student»</text>
+<text x="2215.0" y="121" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ApplicationController</text>
+<line x1="2075" y1="128" x2="2355" y2="128" stroke="#c9852f" stroke-width="1.2"/>
+<text x="2081" y="144" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ apply(id)</text>
+<text x="2081" y="158" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ mine()</text>
+<text x="2081" y="172" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ upload_resume()</text>
+<text x="2081" y="186" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ withdraw(id)</text>
+<rect x="1205" y="220" width="280" height="64" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1345.0" y="234" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint student»</text>
+<text x="1345.0" y="249" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">SkillGapController</text>
+<line x1="1205" y1="256" x2="1485" y2="256" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1211" y="272" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ analyze(id)</text>
+<rect x="1495" y="220" width="280" height="64" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1635.0" y="234" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint recruiter»</text>
+<text x="1635.0" y="249" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">RecruiterController</text>
+<line x1="1495" y1="256" x2="1775" y2="256" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1501" y="272" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ dashboard()</text>
+<rect x="1785" y="220" width="280" height="106" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1925.0" y="234" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint recruiter»</text>
+<text x="1925.0" y="249" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ListingController</text>
+<line x1="1785" y1="256" x2="2065" y2="256" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1791" y="272" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ listings()</text>
+<text x="1791" y="286" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ form(id)</text>
+<text x="1791" y="300" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ close(id)</text>
+<text x="1791" y="314" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ duplicate(id)  [FR-24]</text>
+<rect x="2075" y="220" width="280" height="92" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="2215.0" y="234" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint recruiter»</text>
+<text x="2215.0" y="249" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ApplicantController</text>
+<line x1="2075" y1="256" x2="2355" y2="256" stroke="#c9852f" stroke-width="1.2"/>
+<text x="2081" y="272" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ board(id)</text>
+<text x="2081" y="286" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ review(id)</text>
+<text x="2081" y="300" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ export_csv(id)  [FR-25]</text>
+<rect x="1205" y="348" width="280" height="64" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1345.0" y="362" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint recruiter»</text>
+<text x="1345.0" y="377" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">InterviewController</text>
+<line x1="1205" y1="384" x2="1485" y2="384" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1211" y="400" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ form(id)</text>
+<rect x="1495" y="348" width="280" height="92" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1635.0" y="362" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint shared»</text>
+<text x="1635.0" y="377" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ProfileController</text>
+<line x1="1495" y1="384" x2="1775" y2="384" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1501" y="400" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ student_profile()</text>
+<text x="1501" y="414" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ recruiter_profile()</text>
+<text x="1501" y="428" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ download_resume(id)</text>
+<rect x="1785" y="348" width="280" height="92" rx="3" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1925.0" y="362" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Blueprint shared»</text>
+<text x="1925.0" y="377" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">NotificationController</text>
+<line x1="1785" y1="384" x2="2065" y2="384" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1791" y="400" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ index()</text>
+<text x="1791" y="414" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ mark_read(id)</text>
+<text x="1791" y="428" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ mark_all_read()  [FR-22]</text>
+<rect x="30" y="540" width="2340" height="520" rx="6" fill="none" stroke="#4f9a55" stroke-width="1.5" stroke-dasharray="7,4"/>
+<rect x="30" y="522" width="260" height="20" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="38" y="536" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#222">Model layer – business rules (src/models)</text>
+<rect x="45" y="565" width="315" height="126" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="202.5" y="579" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="202.5" y="594" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">User</text>
+<line x1="45" y1="601" x2="360" y2="601" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="51" y="617" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">user_id, name, email</text>
+<text x="51" y="631" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">password_hash, role</text>
+<line x1="45" y1="636" x2="360" y2="636" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="51" y="651" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ register(...)</text>
+<text x="51" y="665" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ authenticate(email, pw)</text>
+<text x="51" y="679" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ update_profile(...)</text>
+<rect x="377" y="565" width="315" height="126" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="534.5" y="579" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="534.5" y="594" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Student</text>
+<line x1="377" y1="601" x2="692" y2="601" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="383" y="617" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">student_id, university, major</text>
+<text x="383" y="631" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">graduation_year, career_interests</text>
+<line x1="377" y1="636" x2="692" y2="636" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="383" y="651" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ save_profile(...)</text>
+<text x="383" y="665" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ skills(id)</text>
+<text x="383" y="679" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ add_resume(...)</text>
+<rect x="709" y="565" width="315" height="112" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="866.5" y="579" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="866.5" y="594" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Recruiter</text>
+<line x1="709" y1="601" x2="1024" y2="601" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="715" y="617" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">recruiter_id, company_name</text>
+<text x="715" y="631" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">industry, contact_information</text>
+<line x1="709" y1="636" x2="1024" y2="636" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="715" y="651" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ save_profile(...)</text>
+<text x="715" y="665" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ by_user(id)</text>
+<rect x="1041" y="565" width="315" height="112" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1198.5" y="579" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="1198.5" y="594" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Resume</text>
+<line x1="1041" y1="601" x2="1356" y2="601" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1047" y="617" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">resume_id, file_name, file_path</text>
+<line x1="1041" y1="622" x2="1356" y2="622" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1047" y="637" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ check_upload(upload)</text>
+<text x="1047" y="651" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ store(upload, folder)</text>
+<text x="1047" y="665" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ file_path(...)</text>
+<rect x="1373" y="565" width="315" height="84" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1530.5" y="579" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="1530.5" y="594" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Skill</text>
+<line x1="1373" y1="601" x2="1688" y2="601" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1379" y="617" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">skill_id, skill_name</text>
+<line x1="1373" y1="622" x2="1688" y2="622" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1379" y="637" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ all()</text>
+<rect x="1705" y="565" width="315" height="140" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1862.5" y="579" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="1862.5" y="594" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">JobListing</text>
+<line x1="1705" y1="601" x2="2020" y2="601" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1711" y="617" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">listing_id, title, status</text>
+<text x="1711" y="631" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">deadline, work_mode, type</text>
+<line x1="1705" y1="636" x2="2020" y2="636" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1711" y="651" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ search(filters, sid)</text>
+<text x="1711" y="665" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ save(...)</text>
+<text x="1711" y="679" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ close(id, rid)</text>
+<text x="1711" y="693" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ duplicate(id, rid)  [FR-24]</text>
+<rect x="2037" y="565" width="315" height="140" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="2194.5" y="579" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="2194.5" y="594" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Application</text>
+<line x1="2037" y1="601" x2="2352" y2="601" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="2043" y="617" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">application_id, status</text>
+<text x="2043" y="631" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">review_group, student_feedback</text>
+<line x1="2037" y1="636" x2="2352" y2="636" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="2043" y="651" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ submit(sid, lid, rid)</text>
+<text x="2043" y="665" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ update_status(...)</text>
+<text x="2043" y="679" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ withdraw(id, sid)</text>
+<text x="2043" y="693" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ board(lid, rid)</text>
+<rect x="45" y="815" width="315" height="112" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="202.5" y="829" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="202.5" y="844" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Favorite</text>
+<line x1="45" y1="851" x2="360" y2="851" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="51" y="867" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">favorite_id, saved_at</text>
+<line x1="45" y1="872" x2="360" y2="872" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="51" y="887" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ toggle(sid, lid)</text>
+<text x="51" y="901" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ all(sid)</text>
+<text x="51" y="915" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ closing_soon(favs)  [FR-23]</text>
+<rect x="377" y="815" width="315" height="140" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="534.5" y="829" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="534.5" y="844" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Notification</text>
+<line x1="377" y1="851" x2="692" y2="851" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="383" y="867" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">notification_id, message</text>
+<text x="383" y="881" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">is_read, created_at</text>
+<line x1="377" y1="886" x2="692" y2="886" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="383" y="901" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ all(uid)</text>
+<text x="383" y="915" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ mark_read(id, uid)</text>
+<text x="383" y="929" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ unread_count(list)  [FR-22]</text>
+<text x="383" y="943" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ mark_all_read(uid)  [FR-22]</text>
+<rect x="709" y="815" width="315" height="64" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="866.5" y="829" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="866.5" y="844" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">SkillGap</text>
+<line x1="709" y1="851" x2="1024" y2="851" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="715" y="867" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ compare(required, owned)  [FR-16]</text>
+<rect x="1041" y="815" width="315" height="78" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1198.5" y="829" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="1198.5" y="844" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ApplicantExport</text>
+<line x1="1041" y1="851" x2="1356" y2="851" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1047" y="867" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ to_csv(applications)  [FR-25]</text>
+<text x="1047" y="881" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ safe_cell(value)</text>
+<rect x="1705" y="815" width="315" height="98" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1862.5" y="829" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="1862.5" y="844" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">EvaluationNote</text>
+<line x1="1705" y1="851" x2="2020" y2="851" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1711" y="867" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">note_id, content, created_at</text>
+<line x1="1705" y1="872" x2="2020" y2="872" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="1711" y="887" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ add(aid, rid, text)</text>
+<text x="1711" y="901" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ for_application(...)</text>
+<rect x="2037" y="815" width="315" height="112" rx="3" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="2194.5" y="829" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Model»</text>
+<text x="2194.5" y="844" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Interview</text>
+<line x1="2037" y1="851" x2="2352" y2="851" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="2043" y="867" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">interview_id, date_time</text>
+<text x="2043" y="881" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">format, location_or_link</text>
+<line x1="2037" y1="886" x2="2352" y2="886" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="2043" y="901" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ save(...)</text>
+<text x="2043" y="915" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ by_application(id)</text>
+<rect x="709" y="815" width="315" height="64" rx="4" fill="none" stroke="#b08900" stroke-width="2"/>
+<rect x="1041" y="815" width="315" height="78" rx="4" fill="none" stroke="#b08900" stroke-width="2"/>
+<line x1="360" y1="681" x2="377" y2="681" stroke="#333" stroke-width="1.2"/>
+<text x="366" y="676" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">1</text>
+<text x="371" y="676" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#111">0..1</text>
+<line x1="2020" y1="695" x2="2037" y2="695" stroke="#333" stroke-width="1.2"/>
+<text x="2026" y="690" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">1</text>
+<text x="2031" y="690" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#111">0..*</text>
+<line x1="2194.5" y1="705" x2="2194.5" y2="815" stroke="#333" stroke-width="1.2"/>
+<text x="2200.5" y="719" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">1</text>
+<text x="2200.5" y="810" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">0..1</text>
+<line x1="2067" y1="705" x2="1990" y2="815" stroke="#333" stroke-width="1.2"/>
+<text x="2073" y="719" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">1</text>
+<text x="1960" y="810" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">0..*</text>
+<rect x="1160" y="1000" width="1190" height="54" rx="2" fill="#fffbe6" stroke="#b8a24a" stroke-width="1.2"/>
+<text x="1168" y="1016" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Associations (as in the Phase 3 class diagram): User 1–0..1 Student; User 1–0..1 Recruiter; Recruiter 1–0..* JobListing;</text>
+<text x="1168" y="1030" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Student 1–0..* Resume, Application, Favorite; JobListing 1–0..* Application, Favorite; Application 0..*–1 Resume;</text>
+<text x="1168" y="1044" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Application 1–0..1 Interview; Application 1–0..* EvaluationNote; User 1–0..* Notification; Student 0..*–0..* Skill; JobListing 0..*–0..* Skill.</text>
+<rect x="30" y="1120" width="1500" height="560" rx="6" fill="none" stroke="#7d5aa6" stroke-width="1.5" stroke-dasharray="7,4"/>
+<rect x="30" y="1102" width="260" height="20" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="38" y="1116" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#222">1C Repository layer – all SQL and résumé file I/O (src/repositories)</text>
+<rect x="45" y="1145" width="282" height="64" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="186.0" y="1159" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository base»</text>
+<text x="186.0" y="1174" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Repository</text>
+<line x1="45" y1="1181" x2="327" y2="1181" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="51" y="1197" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ transaction(): unit of work</text>
+<rect x="340" y="1145" width="282" height="92" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="481.0" y="1159" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="481.0" y="1174" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">UserRepository</text>
+<line x1="340" y1="1181" x2="622" y2="1181" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="346" y="1197" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ find_by_email / find_by_id</text>
+<text x="346" y="1211" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ insert_with_profile(...)</text>
+<text x="346" y="1225" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ update_details(...)</text>
+<rect x="635" y="1145" width="282" height="78" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="776.0" y="1159" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="776.0" y="1174" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">StudentRepository</text>
+<line x1="635" y1="1181" x2="917" y2="1181" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="641" y="1197" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ find_by_user / update</text>
+<text x="641" y="1211" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ skills / resumes / add_resume</text>
+<rect x="930" y="1145" width="282" height="64" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="1071.0" y="1159" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="1071.0" y="1174" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">RecruiterRepository</text>
+<line x1="930" y1="1181" x2="1212" y2="1181" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="936" y="1197" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ find_by_user / insert / update</text>
+<rect x="1225" y="1145" width="282" height="106" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="1366.0" y="1159" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="1366.0" y="1174" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">JobListingRepository</text>
+<line x1="1225" y1="1181" x2="1507" y2="1181" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="1231" y="1197" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ search / get / owned / close</text>
+<text x="1231" y="1211" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ lock_owned / insert_draft</text>
+<text x="1231" y="1225" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ skill_ids_for  [FR-21]</text>
+<text x="1231" y="1239" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ copy_skills  [FR-24]</text>
+<rect x="45" y="1313" width="282" height="92" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="186.0" y="1327" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="186.0" y="1342" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ApplicationRepository</text>
+<line x1="45" y1="1349" x2="327" y2="1349" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="51" y="1365" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ for_student / board / owned</text>
+<text x="51" y="1379" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ lock_for_recruiter / set_status</text>
+<text x="51" y="1393" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ insert / has_applied</text>
+<rect x="340" y="1313" width="282" height="64" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="481.0" y="1327" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="481.0" y="1342" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">InterviewRepository</text>
+<line x1="340" y1="1349" x2="622" y2="1349" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="346" y="1365" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ for_application / upsert</text>
+<rect x="635" y="1313" width="282" height="92" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="776.0" y="1327" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="776.0" y="1342" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">NotificationRepository</text>
+<line x1="635" y1="1349" x2="917" y2="1349" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="641" y="1365" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ for_user / mark_read</text>
+<text x="641" y="1379" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ add_for_student / add_for_user</text>
+<text x="641" y="1393" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ mark_all_read  [FR-22]</text>
+<rect x="930" y="1313" width="282" height="78" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="1071.0" y="1327" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="1071.0" y="1342" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">FavoriteRepository</text>
+<line x1="930" y1="1349" x2="1212" y2="1349" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="936" y="1365" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ for_student (+ applied) [FR-23]</text>
+<text x="936" y="1379" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ find / delete / insert_if_open</text>
+<rect x="1225" y="1313" width="282" height="64" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="1366.0" y="1327" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="1366.0" y="1342" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">EvaluationNoteRepository</text>
+<line x1="1225" y1="1349" x2="1507" y2="1349" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="1231" y="1365" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ add_if_owned / for_application</text>
+<rect x="45" y="1481" width="282" height="64" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="186.0" y="1495" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="186.0" y="1510" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">SkillRepository</text>
+<line x1="45" y1="1517" x2="327" y2="1517" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="51" y="1533" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ all()</text>
+<rect x="340" y="1481" width="282" height="64" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="481.0" y="1495" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="481.0" y="1510" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ResumeRepository</text>
+<line x1="340" y1="1517" x2="622" y2="1517" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="346" y="1533" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ find / find_for_recruiter</text>
+<rect x="635" y="1481" width="282" height="78" rx="3" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="776.0" y="1495" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Repository»</text>
+<text x="776.0" y="1510" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ResumeFileRepository</text>
+<line x1="635" y1="1517" x2="917" y2="1517" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="641" y="1533" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ save(upload, folder)</text>
+<text x="641" y="1547" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ delete(path) / resolve(...)</text>
+<text x="780" y="1665" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">Every concrete repository uses Repository.transaction() and the Database singleton; models call repositories, controllers never do.</text>
+<rect x="1560" y="1120" width="810" height="560" rx="6" fill="none" stroke="#777777" stroke-width="1.5" stroke-dasharray="7,4"/>
+<rect x="1560" y="1102" width="260" height="20" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="1568" y="1116" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#222">1D Design patterns (src/core)</text>
+<rect x="1575" y="1145" width="380" height="126" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="1765.0" y="1159" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Singleton»</text>
+<text x="1765.0" y="1174" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Database</text>
+<line x1="1575" y1="1181" x2="1955" y2="1181" stroke="#777777" stroke-width="1.2"/>
+<text x="1581" y="1197" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">- _pools: dict  (one pool per settings)</text>
+<text x="1581" y="1211" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">- _pool_lock: RLock</text>
+<line x1="1575" y1="1216" x2="1955" y2="1216" stroke="#777777" stroke-width="1.2"/>
+<text x="1581" y="1231" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ initialize(): (pool, slots)</text>
+<text x="1581" y="1245" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ get_connection(): connection</text>
+<text x="1581" y="1259" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ transaction(): cursor</text>
+<rect x="1975" y="1145" width="380" height="78" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="2165.0" y="1159" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«interface (Adapter target)»</text>
+<text x="2165.0" y="1174" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">PdfInspector</text>
+<line x1="1975" y1="1181" x2="2355" y2="1181" stroke="#777777" stroke-width="1.2"/>
+<text x="1981" y="1197" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ is_readable(stream): bool</text>
+<text x="1981" y="1211" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ page_count(stream): int</text>
+<rect x="1975" y="1290" width="380" height="98" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="2165.0" y="1304" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Adapter»</text>
+<text x="2165.0" y="1319" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">PypdfAdapter</text>
+<line x1="1975" y1="1326" x2="2355" y2="1326" stroke="#777777" stroke-width="1.2"/>
+<text x="1981" y="1342" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">- adaptee: pypdf.PdfReader</text>
+<line x1="1975" y1="1347" x2="2355" y2="1347" stroke="#777777" stroke-width="1.2"/>
+<text x="1981" y="1362" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ is_readable(stream): bool</text>
+<text x="1981" y="1376" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ page_count(stream): int</text>
+<line x1="2165" y1="1290" x2="2165" y2="1223" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#hollow)"/>
+<rect x="1575" y="1330" width="380" height="84" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="1765.0" y="1344" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«Strategy interface»</text>
+<text x="1765.0" y="1359" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">RankingStrategy</text>
+<line x1="1575" y1="1366" x2="1955" y2="1366" stroke="#777777" stroke-width="1.2"/>
+<text x="1581" y="1382" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">name, label</text>
+<line x1="1575" y1="1387" x2="1955" y2="1387" stroke="#777777" stroke-width="1.2"/>
+<text x="1581" y="1402" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ rank(listings, context): list</text>
+<rect x="1575" y="1580" width="187" height="64" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="1668.5" y="1594" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«ConcreteStrategy»</text>
+<text x="1668.5" y="1609" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">NewestFirst</text>
+<line x1="1575" y1="1616" x2="1762" y2="1616" stroke="#777777" stroke-width="1.2"/>
+<text x="1581" y="1632" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ rank(...)</text>
+<line x1="1668" y1="1580" x2="1668" y2="1555" stroke="#333" stroke-width="1.2"/>
+<rect x="1772" y="1580" width="187" height="64" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="1865.5" y="1594" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«ConcreteStrategy»</text>
+<text x="1865.5" y="1609" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">DeadlineFirst</text>
+<line x1="1772" y1="1616" x2="1959" y2="1616" stroke="#777777" stroke-width="1.2"/>
+<text x="1778" y="1632" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ rank(...)</text>
+<line x1="1865" y1="1580" x2="1865" y2="1555" stroke="#333" stroke-width="1.2"/>
+<rect x="1969" y="1580" width="187" height="64" rx="3" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="2062.5" y="1594" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«ConcreteStrategy»</text>
+<text x="2062.5" y="1609" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">OldestFirst</text>
+<line x1="1969" y1="1616" x2="2156" y2="1616" stroke="#777777" stroke-width="1.2"/>
+<text x="1975" y="1632" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ rank(...)</text>
+<line x1="2062" y1="1580" x2="2062" y2="1555" stroke="#333" stroke-width="1.2"/>
+<rect x="2166" y="1580" width="187" height="64" rx="3" fill="#fff7cc" stroke="#b08900" stroke-width="1.2"/>
+<text x="2259.5" y="1594" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«ConcreteStrategy»</text>
+<text x="2259.5" y="1609" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">BestSkillMatch  [FR-21]</text>
+<line x1="2166" y1="1616" x2="2353" y2="1616" stroke="#b08900" stroke-width="1.2"/>
+<text x="2172" y="1632" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ rank(...)</text>
+<line x1="2259" y1="1580" x2="2259" y2="1555" stroke="#333" stroke-width="1.2"/>
+<line x1="1668" y1="1555" x2="2259" y2="1555" stroke="#333" stroke-width="1.2"/>
+<line x1="1765" y1="1555" x2="1765" y2="1414" stroke="#333" stroke-width="1.2" marker-end="url(#hollow)"/>
+<rect x="1975" y="1450" width="380" height="64" rx="3" fill="#f6f6f6" stroke="#555555" stroke-width="1.2"/>
+<text x="2165.0" y="1464" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444">«third-party library»</text>
+<text x="2165.0" y="1479" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">pypdf.PdfReader</text>
+<line x1="1975" y1="1486" x2="2355" y2="1486" stroke="#555555" stroke-width="1.2"/>
+<text x="1981" y="1502" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">+ pages, is_encrypted, trailer</text>
+<line x1="2165" y1="1388" x2="2165" y2="1450" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="2175" y="1430" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#111">adapts</text>
+<ellipse cx="800" cy="1745" rx="120" ry="16" fill="#f6f6f6" stroke="#555" stroke-width="1.3"/>
+<rect x="680" y="1745" width="240" height="60" rx="0" fill="#f6f6f6" stroke="#555" stroke-width="1.2"/>
+<ellipse cx="800" cy="1805" rx="120" ry="16" fill="#f6f6f6" stroke="#555" stroke-width="1.3"/>
+<text x="800" y="1785" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">MySQL 8 (13 tables)</text>
+<rect x="1000" y="1730" width="240" height="70" rx="4" fill="#f6f6f6" stroke="#555" stroke-width="1.2"/>
+<text x="1120" y="1770" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Résumé PDF files (uploads/)</text>
+<text x="880" y="512" font-family="Arial, Helvetica, sans-serif" font-size="1" font-weight="normal" font-style="normal" text-anchor="start" fill="#111"></text>
+<text x="1050" y="505" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#111">Controllers render Views</text>
+<line x1="1180" y1="495" x2="575" y2="495" stroke="#333" stroke-width="1.6" stroke-dasharray="8,5" marker-end="url(#open)"/>
+<line x1="1780" y1="480" x2="1780" y2="540" stroke="#333" stroke-width="1.6" stroke-dasharray="8,5" marker-end="url(#open)"/>
+<text x="1788" y="510.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#333">Controllers call Models</text>
+<line x1="1160" y1="200" x2="1190" y2="200" stroke="#333" stroke-width="1.6" stroke-dasharray="8,5" marker-end="url(#open)"/>
+<text x="1175" y="222" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">registers</text>
+<text x="1172" y="60" font-family="Arial, Helvetica, sans-serif" font-size="1" font-weight="normal" font-style="normal" text-anchor="start" fill="#111"></text>
+<line x1="700" y1="1060" x2="700" y2="1120" stroke="#333" stroke-width="1.6" stroke-dasharray="8,5" marker-end="url(#open)"/>
+<text x="708" y="1090.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#333">Models call Repositories (and open a unit of work)</text>
+<line x1="1530" y1="1200" x2="1575" y2="1200" stroke="#333" stroke-width="1.6" stroke-dasharray="8,5" marker-end="url(#open)"/>
+<text x="1538" y="1200.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#333"></text>
+<text x="1440" y="1110" font-family="Arial, Helvetica, sans-serif" font-size="1" font-weight="normal" font-style="normal" text-anchor="start" fill="#111"></text>
+<line x1="560" y1="1680" x2="700" y2="1745" stroke="#333" stroke-width="1.6" stroke-dasharray="8,5" marker-end="url(#open)"/>
+<text x="568" y="1712.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#333">SQL</text>
+<line x1="1450" y1="1680" x2="1150" y2="1730" stroke="#333" stroke-width="1.6" stroke-dasharray="8,5" marker-end="url(#open)"/>
+<text x="1458" y="1705.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#333">file I/O</text>
+<polyline points="1545,1060 1545,1365 1575,1365" fill="none" stroke="#333" stroke-width="1.2" stroke-dasharray="8,5" marker-end="url(#open)"/>
+<text x="1538" y="1098" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="italic" text-anchor="end" fill="#111">JobListing.search() uses a RankingStrategy</text>
+<line x1="2165" y1="1060" x2="2165" y2="1145" stroke="#333" stroke-width="1.6" stroke-dasharray="8,5" marker-end="url(#open)"/>
+<text x="2173" y="1102.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#333">Resume uses PdfInspector</text>
+<rect x="40" y="1828" width="22" height="16" rx="2" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="70" y="1841" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">View</text>
+<rect x="340" y="1828" width="22" height="16" rx="2" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="370" y="1841" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Controller (Blueprint)</text>
+<rect x="640" y="1828" width="22" height="16" rx="2" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="670" y="1841" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Model</text>
+<rect x="940" y="1828" width="22" height="16" rx="2" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="970" y="1841" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Repository</text>
+<rect x="1240" y="1828" width="22" height="16" rx="2" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="1270" y="1841" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Core / pattern</text>
+<rect x="1540" y="1828" width="22" height="16" rx="2" fill="#fff7cc" stroke="#b08900" stroke-width="1.2"/>
+<text x="1570" y="1841" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">New in v2.0 (FR-21–FR-25)</text></svg>

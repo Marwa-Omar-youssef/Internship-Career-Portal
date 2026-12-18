@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ICP Bonus Report – CSAI 203</title>
+<!--
+  Source of CSAI203_BonusReport_Team_202401652.pdf (same folder). Rebuild the PDF with:
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+      --no-pdf-header-footer --print-to-pdf=docs/bonus/report/CSAI203_BonusReport_Team_202401652.pdf \
+      docs/bonus/report/BonusReport.html
+  Boxes marked "TEAM TO WRITE" / "TEAM TO ADD" must be completed by the team before submission.
+-->
+<style>
+  @page { size: A4; margin: 18mm 18mm 18mm 18mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.38; color: #111; }
+  h1 { font-size: 19pt; margin: 0 0 4px; }
+  h2 { font-size: 13.5pt; margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1.5px solid #1d5f7a; color: #12465a; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 11px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 6px; }
+  ul, ol { margin: 3px 0 6px; padding-left: 20px; }
+  li { margin: 1px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 5px 0 8px; font-size: 9pt; break-inside: auto; }
+  th, td { border: 1px solid #9aa7ad; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #e4eef2; }
+  tr { break-inside: avoid; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8.6pt; background: #f2f4f5; padding: 0 2px; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 8.4pt; background: #f2f4f5; padding: 6px 8px; margin: 4px 0 8px; white-space: pre-wrap; break-inside: avoid; }
+  .cover { break-after: page; text-align: center; padding-top: 40mm; font-size: 13pt; line-height: 1.6; }
+  .cover .inst { font-size: 13pt; }
+  .cover .course { margin-top: 12mm; font-size: 14pt; font-weight: bold; }
+  .cover h1 { margin-top: 22mm; font-size: 24pt; }
+  .cover .title { font-size: 16pt; margin-bottom: 18mm; }
+  .cover table { width: auto; margin: 3mm auto; font-size: 12pt; }
+  .cover td { border: none; padding: 1px 10px; text-align: left; }
+  .team { background: #fff4c2; border: 1.5px dashed #b58900; padding: 6px 9px; margin: 6px 0 8px; break-inside: avoid; }
+  .team b:first-child { color: #7a5c00; }
+  .ok { color: #0b6b2f; font-weight: bold; }
+  .warn { color: #9a5b00; font-weight: bold; }
+  .bad { color: #a11d1d; font-weight: bold; }
+  .small { font-size: 8.8pt; }
+  .shots { break-inside: avoid; display: flex; gap: 8px; justify-content: space-between; }
+  .shots figure { margin: 0; text-align: center; font-size: 8.5pt; width: 32%; }
+  .shots img { width: 100%; height: 100mm; object-fit: cover; object-position: top; border: 1px solid #9aa7ad; }
+  .page-break { break-before: page; }
+  svg text { font-family: Arial, Helvetica, sans-serif; }
+  @page wide { size: A4 landscape; margin: 12mm; }
+  .wide { page: wide; break-before: page; text-align: center; }
+  .wide img { width: 100%; max-height: 175mm; object-fit: contain; }
+  figure.sd { margin: 6px 0 10px; text-align: center; break-inside: avoid; }
+  figure.sd img { width: 100%; border: 1px solid #ccd5d9; }
+  figcaption { font-size: 8.8pt; color: #333; margin-top: 2px; }
+  .shotbox { border: 1.5px dashed #b58900; background: #fff4c2; height: 70mm; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="inst">Zewail City of Science, Technology and Innovation<br>University of Science and Technology<br>School of Computational Sciences and Artificial Intelligence</div>
+  <div class="course">CSAI 203 - Fall 2026<br>Introduction to Software Engineering</div>
+  <h1>Internship &amp; Career Portal</h1>
+  <div class="title">Bonus Report: Refactored Flask Architecture, Requirements Evolution and Test Coverage</div>
+  <div><b>Team Number:</b> <span class="team" style="display:inline;padding:1px 6px"><b>TEAM TO WRITE:</b> team number</span></div>
+  <div style="margin-top:4mm"><b>Team Members:</b></div>
+  <table>
+    <tr><td>Marwa Omar Youssef</td><td>202401652</td></tr>
+    <tr><td>Sarah Hossam Ahmed</td><td>202402219</td></tr>
+    <tr><td>Maryam Hamdy Seddek</td><td>202401754</td></tr>
+  </table>
+  <div style="margin-top:4mm"><b>Representative Contact info:</b><br>s-marwa.youssef@zewailcity.edu.eg</div>
+  <div style="margin-top:10mm">December 2026</div>
+  <div style="margin-top:6mm;font-size:10pt">Repository: github.com/Marwa-Omar-youssef/Internship-Career-Portal</div>
+</div>
+
+<div class="team"><b>TEAM TO WRITE — before submission:</b> every member must be able to explain every item below in the lab discussion. Read this report, reword anything that does not match your own understanding, add the CI screenshot in Section 5, fill in the team number, and add the pull-request links in Section 6. Then rebuild the PDF (command in the HTML source) and delete this note.</div>
+
+<h2>1. Claimed bonus checklist</h2>
+<table>
+<tr><th>Item</th><th>Claimed</th><th>Branch</th><th>Where in the code</th><th>Tests</th></tr>
+<tr><td>1A Domain-based Blueprints (0.5)</td><td class="ok">Yes</td><td><code>bonus/blueprints</code></td><td><code>src/controllers/__init__.py</code> (<code>BLUEPRINT_DOMAINS</code>, <code>register_blueprints</code>), <code>src/app.py</code></td><td><code>test_bonus_blueprints.py</code> (5)</td></tr>
+<tr><td>1B Application Factory (1.0)</td><td class="ok">Yes</td><td><code>bonus/app-factory</code></td><td><code>src/app.py</code> (<code>create_app(config_name)</code>), <code>src/config.py</code> (Development / Testing / Production)</td><td><code>test_bonus_app_factory.py</code> (15)</td></tr>
+<tr><td>1C Repository Pattern (1.0)</td><td class="ok">Yes</td><td><code>bonus/repository-pattern</code></td><td><code>src/repositories/</code> (12 repositories + unit of work); models and controllers contain no SQL</td><td><code>test_bonus_repository_pattern.py</code> (9), <code>test_architecture.py</code></td></tr>
+<tr><td>1D Singleton, Adapter, Strategy (0.5)</td><td class="ok">Yes (all three)</td><td><code>bonus/design-patterns</code></td><td><code>src/core/db_singleton.py</code>, <code>src/core/pdf_adapter.py</code>, <code>src/core/ranking.py</code></td><td><code>test_bonus_design_patterns.py</code> (12)</td></tr>
+<tr><td>2 Requirements evolution (1.0)</td><td class="ok">Yes</td><td><code>bonus/req-evolution</code></td><td>FR-21 to FR-25 (Section 3); <code>docs/bonus/srs_v2/</code>, <code>docs/bonus/design_v2/</code></td><td><code>test_bonus_new_frs.py</code> (17 + 1 live)</td></tr>
+<tr><td>3 test_client integration &amp; coverage ≥ 80% (1.0)</td><td class="ok">Yes</td><td><code>bonus/test-coverage</code></td><td><code>tests/test_bonus_http_integration.py</code>; <code>.github/workflows/ci.yml</code> (<code>--cov-fail-under=80</code>)</td><td>CI jobs "Unit and route tests", "Live MySQL tests"</td></tr>
+</table>
+<p>The branches were cut one after another from <code>phase5/integration</code> (app-factory → repository-pattern → design-patterns → blueprints → test-coverage → req-evolution), so each one contains the previous items. None of them will be deleted after merging.</p>
+
+<h2>2. Architectural justification and trade-offs</h2>
+<p>The refactoring kept the MVC structure of the Phase 3 design. It changes how the code is organised, not what the system does: the 480 tests that existed before the bonus work still pass unchanged, apart from mock targets that moved with the SQL into repositories.</p>
+<h3>1A Blueprints grouped by domain</h3>
+<p><b>Implementation.</b> Each controller module is one Flask <code>Blueprint</code> (11 in total). <code>BLUEPRINT_DOMAINS</code> groups them into <i>auth</i>, <i>student</i> (student, opportunity, application, skill_gap), <i>recruiter</i> (recruiter, listing, applicant, interview) and <i>shared</i> (profile, notification); <code>register_blueprints(app)</code> registers them, and the role guard builds its Students-only and Recruiters-only URL prefixes from the same domains.</p>
+<p><b>Benefits:</b> a feature's routes are in one small file; access rules follow the domain, so a new blueprint is protected by adding it in one place. <b>Trade-offs:</b> more modules and imports; one app-wide guard must know the domains instead of each blueprint guarding itself.</p>
+<h3>1B Application Factory</h3>
+<p><b>Implementation.</b> <code>create_app(config_name)</code> chooses <code>DevelopmentConfig</code>, <code>TestingConfig</code> or <code>ProductionConfig</code> (by name, by class, or by <code>APP_ENV</code>; production by default), loads it into a new Flask app, validates it (<code>_check_configuration</code>: production needs a strong <code>SECRET_KEY</code>; testing must use a database whose name ends in <code>_test</code>), then registers the blueprints, the CSRF/role guard and the security headers. Docker runs it with <code>APP_ENV=production</code>; the tests use <code>APP_ENV=testing</code>.</p>
+<p><b>Benefits:</b> each test gets an isolated app; tests cannot touch the real database; unsafe production settings stop start-up instead of failing later. <b>Trade-offs:</b> one more indirection (which configuration is running is shown by <code>app.config["ENV_NAME"]</code>); the secret-key check moved from import time into the factory.</p>
+<h3>1C Repository layer</h3>
+<p><b>Implementation.</b> <code>src/repositories/</code> holds all SQL and résumé file I/O: one repository per stored aggregate (User, Student, Recruiter, Skill, JobListing, Application, Interview, EvaluationNote, Favorite, Notification, Resume) and <code>ResumeFileRepository</code> for PDF files. Models keep the business rules (status transitions, deadlines, ownership) and call repositories; when several statements must succeed together they open <code>Repository.transaction()</code> (a unit of work over one connection) and pass its cursor. Controllers call only models. <code>tests/test_architecture.py</code> fails the build if SQL or database access appears outside the repositories.</p>
+<p><b>Benefits:</b> controllers and models do not depend on MySQL or the file system and are tested with mocked repositories; SQL is in one place for review. <b>Trade-offs:</b> more classes; multi-step rules pass a cursor to each repository call; simple pages go through one extra layer.</p>
+<h3>1D Singleton, Adapter and Strategy</h3>
+<p><b>Singleton.</b> <code>Database</code> keeps one MySQL connection pool per database setting, created once under a lock and shared by all repositories. <i>Benefit:</i> connections are reused and bounded. <i>Trade-off:</i> global state; tests reset <code>Database._pools</code> in fixtures.</p>
+<p><b>Adapter.</b> The <code>Resume</code> model depends on the <code>PdfInspector</code> interface (<code>is_readable</code>, <code>page_count</code>); <code>PypdfAdapter</code> adapts the third-party <code>pypdf.PdfReader</code> to it. <i>Benefit:</i> the library can be replaced or mocked without touching the model. <i>Trade-off:</i> one extra class around the library.</p>
+<p><b>Strategy.</b> <code>RankingStrategy</code> has four interchangeable orderings: <code>NewestFirst</code>, <code>DeadlineFirst</code>, <code>OldestFirst</code> and <code>BestSkillMatch</code> (FR-21). <code>JobListing.search()</code> picks one with <code>ranking_for(sort)</code> and calls <code>rank()</code>. <i>Benefit:</i> a new ordering is one new class and needs no change in the model or controller; this is how FR-21 was added. <i>Trade-off:</i> sorting runs in Python after the query, which is fine at the portal's scale.</p>
+
+<h2>3. Requirements evolution (bonus part 2)</h2>
+<p>Five functional requirements were added after the Phase 3 design (25 in total). They extend existing features and stay inside the SRS scope: no administrator role, AI recommendation, email or SMS, or external integration, and no schema change.</p>
+<table>
+<tr><th>FR</th><th>Requirement</th><th>Use case</th><th>Implementation</th></tr>
+<tr><td>FR-21</td><td>Sort opportunities by skill match (FR-16 rule), with the percentage on each listing</td><td>UC-13</td><td><code>BestSkillMatch</code> strategy; <code>GET /opportunities?sort=match</code></td></tr>
+<tr><td>FR-22</td><td>Mark all notifications as read; unread count</td><td>UC-14</td><td><code>POST /notifications/read-all</code></td></tr>
+<tr><td>FR-23</td><td>Closing-soon reminders for saved opportunities (7 days, not applied)</td><td>UC-15</td><td><code>Favorite.closing_soon</code>; Favorites page</td></tr>
+<tr><td>FR-24</td><td>Duplicate a listing as a new Draft</td><td>UC-16</td><td><code>JobListing.duplicate</code> (unit of work); <code>POST /recruiter/listings/&lt;id&gt;/duplicate</code></td></tr>
+<tr><td>FR-25</td><td>Export a listing's applicants as CSV (owner only, no private notes)</td><td>UC-17</td><td><code>ApplicantExport</code>; <code>GET /recruiter/applicants/&lt;id&gt;/export.csv</code></td></tr>
+</table>
+<p><b>Documents.</b> <code>CSAI203_SRS_v2_Team_202401652.pdf</code> adds FR-21 to FR-25, two use case diagrams (Figures 5 and 6) and the IEEE use case descriptions UC-13 to UC-17, highlighted in yellow. <code>CSAI203_Design_v2_Team_202401652.pdf</code> adds Section 3.4 on the refactored architecture, the updated class diagram and four new sequence diagrams (SD7 to SD10). The Phase 2 and Phase 3 documents are unchanged.</p>
+<p><b>Tests.</b> <code>tests/test_bonus_new_frs.py</code>: 17 unit and route tests (at least 4 were required) and one live MySQL test that runs all five requirements through <code>app.test_client()</code>.</p>
+
+<div class="wide">
+  <img src="../diagrams/fig2_class_diagram_v2.png" alt="Updated detailed class diagram">
+  <figcaption>Figure 1: Updated detailed class diagram (Design v2.0, Figure 2): Views, Blueprint controllers by domain (1A), Application Factory (1B), Models, Repository layer (1C), and the Singleton, Adapter and Strategy patterns (1D). Classes and operations for FR-21 to FR-25 are marked.</figcaption>
+</div>
+
+<h2 class="page-break">4. Updated sequence diagrams</h2>
+<p>The four new sequence diagrams of Design v2.0 show the refactored request path and each pattern at work.</p>
+<figure class="sd"><img src="../diagrams/sd9_app_factory_startup.png" alt="SD9"><figcaption>Figure 2 (Design v2.0 SD9): start-up through the Application Factory and request routing to the Blueprints (1A, 1B).</figcaption></figure>
+<figure class="sd"><img src="../diagrams/sd7_sort_by_skill_match.png" alt="SD7"><figcaption>Figure 3 (SD7): FR-21 sort by skill match: guard, Blueprint controller, model, repositories, Database singleton and the BestSkillMatch strategy (1C, 1D).</figcaption></figure>
+<figure class="sd"><img src="../diagrams/sd8_duplicate_listing.png" alt="SD8"><figcaption>Figure 4 (SD8): FR-24 duplicate listing in one repository unit of work, with rollback when the listing is not the recruiter's (1C).</figcaption></figure>
+<figure class="sd"><img src="../diagrams/sd10_resume_upload_adapter.png" alt="SD10"><figcaption>Figure 5 (SD10): résumé upload through the PdfInspector/PypdfAdapter adapter and the résumé file repository (1C, 1D).</figcaption></figure>
+
+<h2>5. CI/CD coverage evidence (bonus part 3)</h2>
+<p><code>tests/test_bonus_http_integration.py</code> runs a full end-to-end journey with <code>app.test_client()</code> against MySQL (registration, login, profiles, listing, résumé upload, search, favorites, skill gap, apply, applicant board, status change, notes and feedback, notifications, role separation, logout). GitHub Actions runs <code>pytest-cov</code> over <code>src/controllers</code> and <code>src/repositories</code> in two jobs, and each job fails if coverage is below 80% (<code>--cov-fail-under=80</code>); the coverage table is written to the run's job summary.</p>
+<table>
+<tr><th>Run</th><th>Commit</th><th>Result</th></tr>
+<tr><td>GitHub Actions run 50402667202 (<code>bonus/test-coverage</code>)</td><td><code>ec3cc8d</code></td><td class="ok">All 3 jobs passed, including both coverage steps (≥ 80%)</td></tr>
+<tr><td>GitHub Actions run 50403295386 (<code>bonus/req-evolution</code>)</td><td><code>cd9e39f</code></td><td class="ok">All 3 jobs passed, including both coverage steps (≥ 80%)</td></tr>
+<tr><td>Local, unit suite (<code>APP_ENV=testing</code>)</td><td><code>cd9e39f</code></td><td>644 passed, 5 skipped; controllers + repositories <b>91.8%</b></td></tr>
+<tr><td>Local, full suite with live MySQL</td><td><code>cd9e39f</code></td><td>649 passed; controllers + repositories <b>95.9%</b></td></tr>
+</table>
+<div class="shotbox"><div><b>TEAM TO ADD:</b> screenshot of the GitHub Actions job summary showing the pytest-cov table for controllers and repositories<br>(Actions → the latest run on the bonus commit → "Unit and route tests" → Summary).</div></div>
+
+<h2>6. GitHub workflow and branch retention</h2>
+<p>All bonus work is on the six <code>bonus/*</code> branches listed in Section 1, separate from the Phase 5 baseline on <code>phase5/integration</code>. They are merged into <code>main</code> through descriptive pull requests, and no bonus or work branch is deleted after merging.</p>
+<div class="team"><b>TEAM TO WRITE:</b> the pull-request numbers and links, and the commit of <code>main</code> that the Bonus ZIP was built from.</div>
+
+</body>
+</html>

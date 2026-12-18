@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="700" viewBox="0 0 1350 700"><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#333" stroke-width="1.3"/></marker>
+<marker id="hollow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L13,7 L0,14 z" fill="#fff" stroke="#333" stroke-width="1.2"/></marker>
+<marker id="diamond" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="15" markerHeight="10" orient="auto"><path d="M1,5 L8,1 L15,5 L8,9 z" fill="#333"/></marker>
+</defs><rect width="100%" height="100%" fill="#fff"/><text x="675.0" y="26" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">SD9 – Application start-up and request routing: Application Factory (1B) and Blueprints (1A)</text>
+<rect x="70.33333333333331" y="60" width="151" height="38" rx="4" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="145.83333333333331" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">gunicorn / test</text>
+<line x1="145.83333333333331" y1="140" x2="145.83333333333331" y2="680" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="302.5" y="60" width="110" height="52" rx="4" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="357.5" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Factory»</text>
+<text x="357.5" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">create_app</text>
+<line x1="357.5" y1="140" x2="357.5" y2="680" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="514.1666666666666" y="60" width="110" height="52" rx="4" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="569.1666666666666" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Config»</text>
+<text x="569.1666666666666" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">get_config</text>
+<line x1="569.1666666666666" y1="140" x2="569.1666666666666" y2="680" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="725.8333333333333" y="60" width="110" height="52" rx="4" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="780.8333333333333" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Flask»</text>
+<text x="780.8333333333333" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">app</text>
+<line x1="780.8333333333333" y1="140" x2="780.8333333333333" y2="680" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="899.0" y="60" width="187" height="52" rx="4" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="992.5" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Blueprints»</text>
+<text x="992.5" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">register_blueprints</text>
+<line x1="992.5" y1="140" x2="992.5" y2="680" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="1137.6666666666665" y="60" width="133" height="52" rx="4" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="1204.1666666666665" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Controller»</text>
+<text x="1204.1666666666665" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">any Blueprint</text>
+<line x1="1204.1666666666665" y1="140" x2="1204.1666666666665" y2="680" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<line x1="145.83333333333331" y1="170" x2="357.5" y2="170" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="251.66666666666666" y="165" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">create_app(&quot;production&quot; | &quot;testing&quot; | …)</text>
+<line x1="357.5" y1="210" x2="569.1666666666666" y2="210" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="463.3333333333333" y="205" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">get_config(name or APP_ENV)</text>
+<line x1="569.1666666666666" y1="250" x2="357.5" y2="250" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#open)"/>
+<text x="463.3333333333333" y="245" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555">ProductionConfig / TestingConfig / DevelopmentConfig</text>
+<line x1="357.5" y1="290" x2="780.8333333333333" y2="290" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="569.1666666666666" y="285" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">Flask(); config.from_object(cls)</text>
+<polyline points="357.5,330 397.5,330 397.5,346 359.5,346" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="403.5" y="334" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">_check_configuration: strong key / *_test DB</text>
+<line x1="357.5" y1="374" x2="992.5" y2="374" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="675.0" y="369" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">register_blueprints(app)</text>
+<line x1="992.5" y1="414" x2="780.8333333333333" y2="414" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="886.6666666666666" y="409" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">register auth, student, recruiter, shared blueprints (11)</text>
+<line x1="357.5" y1="454" x2="780.8333333333333" y2="454" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="569.1666666666666" y="449" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">before_request: CSRF + role by domain; after_request: headers</text>
+<line x1="357.5" y1="494" x2="145.83333333333331" y2="494" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#open)"/>
+<text x="251.66666666666666" y="489" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555">app (new, independent instance)</text>
+<rect x="40" y="534" width="1270" height="120" rx="0" fill="none" stroke="#333" stroke-width="1.2"/>
+<rect x="40" y="534" width="46" height="18" rx="0" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="46" y="547" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="start" fill="#111">loop</text>
+<text x="94" y="547" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#111">[each HTTP request]</text>
+<line x1="145.83333333333331" y1="574" x2="780.8333333333333" y2="574" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="463.33333333333326" y="569" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">request</text>
+<line x1="780.8333333333333" y1="610" x2="1204.1666666666665" y2="610" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="992.4999999999999" y="605" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">guard passed → blueprint view function</text>
+<line x1="1204.1666666666665" y1="642" x2="145.83333333333331" y2="642" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#open)"/>
+<text x="674.9999999999999" y="637" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555">response</text></svg>

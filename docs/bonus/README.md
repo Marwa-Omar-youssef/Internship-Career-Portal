@@ -11,6 +11,7 @@ replace the team's Bonus Report, which must be written by the team. Each item wa
 | 1D Singleton, Adapter, Strategy | `bonus/design-patterns` | `src/core/db_singleton.py`, `src/core/pdf_adapter.py`, `src/core/ranking.py`, `src/models/skill_gap.py` | `tests/test_bonus_design_patterns.py` |
 | 3 test_client integration & coverage | `bonus/test-coverage` | `.github/workflows/ci.yml`, `requirements.txt` | `tests/test_bonus_http_integration.py` |
 | 1C Repository Pattern | `bonus/repository-pattern` | `src/repositories/*`, `src/models/*` | `tests/test_bonus_repository_pattern.py`, `tests/test_architecture.py` |
+| 2 Requirements evolution (FR-21 to FR-25) | `bonus/req-evolution` | `src/core/ranking.py`, `src/models/applicant_export.py`, models, controllers and templates listed below; `docs/bonus/srs_v2/`, `docs/bonus/design_v2/`, `docs/bonus/diagrams/` | `tests/test_bonus_new_frs.py` |
 
 ## 1A: Domain-based Flask Blueprints
 
@@ -175,6 +176,47 @@ strategy and applies it without knowing how it ranks. Unknown values fall back t
 `skill_gap_controller`. It now lives in the `SkillGap` model (`src/models/skill_gap.py`), so the
 controller has no business logic. Bonus 2's ranking reuses it.
 
+## 2: Requirements evolution (SRS v2.0, Design v2.0, FR-21 to FR-25)
+
+Five new functional requirements were added after the Phase 3 design, bringing the total to 25.
+They extend existing features and stay inside the SRS scope: no administrator role, no AI
+recommendation, no email or SMS, no external integration, and no database schema change.
+
+| FR | What it does | Where | Route |
+|---|---|---|---|
+| FR-21 Sort by skill match | Orders open listings by the share of required skills the student has (the FR-16 rule), shows "NN% skill match"; ties by deadline; listings without required skills last | `BestSkillMatch` in `src/core/ranking.py` (a new Strategy), `JobListing.match_context`, `JobListingRepository.skill_ids_for`, `opportunity/list.html` | `GET /opportunities?sort=match` |
+| FR-22 Mark all notifications read | One action marks all of the user's notifications read; unread count on the notifications page and the student dashboard | `Notification.mark_all_read`, `unread_count`, `NotificationRepository.mark_all_read` | `POST /notifications/read-all` |
+| FR-23 Closing-soon reminders | "Closing soon" section on Favorites: saved, published, deadline within 7 days, not applied yet | `Favorite.closing_soon`, `FavoriteRepository.for_student` (adds `applied`) | `GET /favorites` |
+| FR-24 Duplicate listing | Copies an owned listing and its skills as a new Draft ("Copy of …"; a past deadline becomes today) in one transaction | `JobListing.duplicate`, `copy_title`, `JobListingRepository.lock_owned_copy_source`, `copy_skills` | `POST /recruiter/listings/<id>/duplicate` |
+| FR-25 Export applicants as CSV | Owner-only CSV of name, email, university, major, status, review group, submitted at; no private notes; formula-like cells neutralised | `src/models/applicant_export.py` | `GET /recruiter/applicants/<id>/export.csv` |
+
+**Tests.** `tests/test_bonus_new_frs.py` has 17 unit and route tests (the course asks for at least
+4) and one live MySQL test that runs all five FRs through `app.test_client()` and removes its rows.
+`tests/test_nfr_security.py` includes the new routes in its role access matrix.
+
+**Documents.** The original SRS and Design PDFs in `docs/` are unchanged. The v2.0 documents are
+separate copies, built by scripts so every change can be traced:
+
+| Deliverable | Editable source | PDF |
+|---|---|---|
+| SRS v2.0: FR-21 to FR-25, Figures 5 and 6 (use case diagrams), IEEE descriptions UC-13 to UC-17 | `srs_v2/CSAI203_SRS_v2_Team_202401652.docx` (built by `srs_v2/make_srs_v2.py`) | `srs_v2/CSAI203_SRS_v2_Team_202401652.pdf` |
+| Design v2.0: Section 3.4 (patterns, Table 17), updated class diagram (Figure 2), new sequence diagrams SD7 to SD10 (Figures 15 to 18) | `design_v2/CSAI203_Design_v2_Team_202401652.docx` (built by `design_v2/make_design_v2.py`) | `design_v2/CSAI203_Design_v2_Team_202401652.pdf` |
+| UML diagrams | `diagrams/*.py` (drawn as SVG by `diagrams/uml.py`) | `diagrams/*.svg`, `diagrams/*.png` |
+
+Rebuild (macOS with Microsoft Word). The inputs are the team's Word files of the submitted documents, which are
+not in the repository: the Phase 2 SRS (`CSAI203_SRS_Team_202401652.docx`) and the Phase 3 Design Document
+(`ICP_Design_Document_Fixed_HD_Landscape.docx`). They are only read.
+
+```bash
+cd docs/bonus/diagrams && python3 usecase_diagrams.py && python3 class_diagram.py && python3 sequence_diagrams.py && sh render.sh
+cd ../../.. && PYTHON=<python with python-docx and pypdf> sh docs/bonus/build_docs.sh srs  <original SRS .docx>
+PYTHON=<same> sh docs/bonus/build_docs.sh design <original Design .docx>
+```
+
+The file names use `Team_202401652`, the same pattern as the Phase 5 documents. The course asks for
+`CSAI203_SRS_v2_TeamID_RepresentativeID.pdf`; rename the files with the team number before
+submitting if the team uses its team number there.
+
 ## 3: Flask test-client integration suite and coverage (≥ 80%)
 
 **Integration suite.** `tests/test_bonus_http_integration.py` drives one end-to-end journey with
@@ -208,8 +250,10 @@ page of each run, which you can screenshot for the Bonus Report.
 
 | Run (local, 2026-12-19) | Tests | Coverage of controllers + repositories |
 |---|---|---|
-| Unit suite (`APP_ENV=testing`) | 614 passed, 4 skipped | 92.4% |
-| Full suite with live MySQL (`ICP_MYSQL_INTEGRATION=1`) | 618 passed | 95.5% |
+| Unit suite (`APP_ENV=testing`), before bonus 2 | 614 passed, 4 skipped | 92.4% |
+| Full suite with live MySQL (`ICP_MYSQL_INTEGRATION=1`), before bonus 2 | 618 passed | 95.5% |
+| Unit suite, with bonus 2 | 644 passed, 5 skipped | 91.8% |
+| Full suite with live MySQL, with bonus 2 | 649 passed | 95.9% |
 
 Run it locally:
 

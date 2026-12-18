@@ -5,6 +5,9 @@
 #
 # git archive packs only tracked files of that commit, so .env, .venv,
 # __pycache__, uploads/ and other local files can never end up in the ZIP.
+# docs/bonus/ (Bonus Report, SRS v2.0, Design v2.0) is left out: the course
+# requires bonus reports and v2 documents to be submitted only in the Bonus ZIP
+# (scripts/make_bonus_zip.sh).
 # Run it after the final version has been merged into main and pushed.
 set -eu
 
@@ -21,13 +24,14 @@ if [ "$LOCAL" != "$REMOTE" ]; then
 fi
 git cat-file -e "$BRANCH:FinalReport.pdf" 2>/dev/null || { echo "FinalReport.pdf is not committed on $BRANCH." >&2; exit 1; }
 
-git archive --format=zip --prefix="$NAME/" -o "$NAME.zip" "$BRANCH"
+EXCLUDE=docs/bonus
+git archive --format=zip --prefix="$NAME/" -o "$NAME.zip" "$BRANCH" -- . ":(exclude)$EXCLUDE"
 
 # Verify: the ZIP lists exactly the files tracked on the branch.
-git ls-tree -r --name-only "$BRANCH" | sed "s|^|$NAME/|" | sort > "$NAME.expected.txt"
+git ls-tree -r --name-only "$BRANCH" | grep -v "^$EXCLUDE/" | sed "s|^|$NAME/|" | sort > "$NAME.expected.txt"
 unzip -Z1 "$NAME.zip" | grep -v '/$' | sort > "$NAME.actual.txt"
 if diff -q "$NAME.expected.txt" "$NAME.actual.txt" >/dev/null; then
-  echo "OK: $NAME.zip matches $BRANCH at $LOCAL ($(wc -l < "$NAME.actual.txt" | tr -d ' ') files)."
+  echo "OK: $NAME.zip matches $BRANCH at $LOCAL, without $EXCLUDE/ ($(wc -l < "$NAME.actual.txt" | tr -d ' ') files)."
   rm -f "$NAME.expected.txt" "$NAME.actual.txt"
 else
   echo "MISMATCH between $NAME.zip and $BRANCH; see $NAME.expected.txt / $NAME.actual.txt" >&2
