@@ -337,7 +337,17 @@ def test_resume_download_is_limited_to_owning_student(monkeypatch):
 def test_recruiter_cannot_download_resume_from_another_recruiters_app(monkeypatch):
     from src.models.recruiter import Recruiter
 
+    class NoRowsCursor:
+        def execute(self, *_args): pass
+        def fetchone(self): return None
+        def close(self): pass
+
+    class FakeConnection:
+        def cursor(self, **_kwargs): return NoRowsCursor()
+        def close(self): pass
+
     monkeypatch.setattr(Recruiter, 'by_user', staticmethod(lambda _uid: {'recruiter_id': 2}))
-    monkeypatch.setattr('src.controllers.profile_controller.query', lambda *_args, **_kwargs: None)
+    # Fake the DB connection so the ownership lookup finds no row, wherever that SQL lives.
+    monkeypatch.setattr(Database, 'get_connection', staticmethod(lambda: FakeConnection()))
     client, _ = client_for('Recruiter')
     assert client.get('/resume/9').status_code == 404
