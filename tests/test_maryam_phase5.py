@@ -294,6 +294,7 @@ def test_my_applications_loads_only_the_current_students_rows(student, monkeypat
         'status': 'Submitted', 'review_group': 'New Applicants', 'submitted_at': '2026-12-10',
         'interview_date': None, 'student_feedback': None,
     }]))
+    monkeypatch.setattr(Student, 'resumes', staticmethod(lambda _sid: []))  # page also lists résumés
     client, _ = client_for()
     response = client.get('/my-applications')
     assert response.status_code == 200

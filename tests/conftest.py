@@ -28,3 +28,26 @@ def authenticated_test_sessions_resolve_to_test_users(monkeypatch, request):
         }
 
     monkeypatch.setattr(User, 'get_by_id', staticmethod(test_user))
+
+
+@pytest.fixture(autouse=True)
+def unit_tests_never_reach_mysql(monkeypatch, request):
+    """Fail loudly if a unit test reaches a real database.
+
+    Without this guard, a test that forgets to replace a model call still passes
+    on a developer machine with a local MySQL, and only fails in CI. Live tests
+    carry the mysql_integration marker and are exempt.
+    """
+    if request.node.get_closest_marker('mysql_integration'):
+        return
+
+    from src.core import db_singleton
+
+    def refuse(*_args, **_kwargs):
+        raise RuntimeError(
+            'A unit test tried to open a MySQL connection. Replace the model call '
+            'with monkeypatch, or mark the test with pytest.mark.mysql_integration.'
+        )
+
+    monkeypatch.setattr(db_singleton.Database, '_pools', {})
+    monkeypatch.setattr(db_singleton.pooling, 'MySQLConnectionPool', refuse)
