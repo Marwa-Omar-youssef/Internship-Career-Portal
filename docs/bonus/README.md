@@ -199,8 +199,8 @@ separate copies, built by scripts so every change can be traced:
 
 | Deliverable | Editable source | PDF |
 |---|---|---|
-| SRS v2.0: FR-21 to FR-25, Figures 5 and 6 (use case diagrams), IEEE descriptions UC-13 to UC-17 | `srs_v2/CSAI203_SRS_v2_Team_202401652.docx` (built by `srs_v2/make_srs_v2.py`) | `srs_v2/CSAI203_SRS_v2_Team_202401652.pdf` |
-| Design v2.0: Section 3.4 (patterns, Table 17), updated class diagram (Figure 2), new sequence diagrams SD7 to SD10 (Figures 15 to 18) | `design_v2/CSAI203_Design_v2_Team_202401652.docx` (built by `design_v2/make_design_v2.py`) | `design_v2/CSAI203_Design_v2_Team_202401652.pdf` |
+| SRS v2.0: FR-21 to FR-25, Figures 5 and 6 (use case diagrams), IEEE descriptions UC-13 to UC-17 | `srs_v2/CSAI203_SRS_v2_Team05_202401652.docx` (built by `srs_v2/make_srs_v2.py`) | `srs_v2/CSAI203_SRS_v2_Team05_202401652.pdf` |
+| Design v2.0: Section 3.4 (patterns, Table 17), updated class diagram (Figure 2), new sequence diagrams SD7 to SD10 (Figures 15 to 18) | `design_v2/CSAI203_Design_v2_Team05_202401652.docx` (built by `design_v2/make_design_v2.py`) | `design_v2/CSAI203_Design_v2_Team05_202401652.pdf` |
 | UML diagrams | `diagrams/*.py` (drawn as SVG by `diagrams/uml.py`) | `diagrams/*.svg`, `diagrams/*.png` |
 
 Rebuild (macOS with Microsoft Word). The inputs are the team's Word files of the submitted documents, which are
@@ -209,13 +209,13 @@ not in the repository: the Phase 2 SRS (`CSAI203_SRS_Team_202401652.docx`) and t
 
 ```bash
 cd docs/bonus/diagrams && python3 usecase_diagrams.py && python3 class_diagram.py && python3 sequence_diagrams.py && sh render.sh
-cd ../../.. && PYTHON=<python with python-docx and pypdf> sh docs/bonus/build_docs.sh srs  <original SRS .docx>
+cd ../../.. && PYTHON=<python with python-docx, pypdf, PyMuPDF and Pillow> sh docs/bonus/build_docs.sh srs  <original SRS .docx>
 PYTHON=<same> sh docs/bonus/build_docs.sh design <original Design .docx>
 ```
 
-The file names use `Team_202401652`, the same pattern as the Phase 5 documents. The course asks for
-`CSAI203_SRS_v2_TeamID_RepresentativeID.pdf`; rename the files with the team number before
-submitting if the team uses its team number there.
+The file names follow the course pattern `CSAI203_<document>_<TeamID>_<RepresentativeID>` with
+Team ID `Team05` (team number 05) and representative ID 202401652, as in the team's Phase 2 file
+`CSAI203_SRS_Team05_202401652.docx`.
 
 ## 3: Flask test-client integration suite and coverage (≥ 80%)
 

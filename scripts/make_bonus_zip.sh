@@ -6,12 +6,12 @@
 #     CSAI203_Design_v2_<TeamID>_<RepresentativeID>.pdf
 #     code/   the complete repository at <branch> (source, tests/, CI workflow, docs)
 #
-#   scripts/make_bonus_zip.sh <TeamID> [RepresentativeID] [branch]
+#   scripts/make_bonus_zip.sh [TeamID] [RepresentativeID] [branch]   (defaults: Team05 202401652 main)
 #
 # Run it after all bonus branches are merged into main and pushed, and after the
 # team has completed the Bonus Report and rebuilt its PDF.
 set -eu
-TEAM="${1:?usage: make_bonus_zip.sh <TeamID> [RepresentativeID] [branch]}"
+TEAM="${1:-Team05}"
 REP="${2:-202401652}"
 BRANCH="${3:-main}"
 cd "$(git rev-parse --show-toplevel)"
@@ -27,9 +27,9 @@ copy_pdf() {   # repository path -> name in the ZIP
   git cat-file -e "$BRANCH:$1" 2>/dev/null || { echo "$1 is not committed on $BRANCH." >&2; exit 1; }
   git show "$BRANCH:$1" > "$WORK/$NAME/$2"
 }
-copy_pdf docs/bonus/report/CSAI203_BonusReport_Team_202401652.pdf "CSAI203_BonusReport_${TEAM}_${REP}.pdf"
-copy_pdf docs/bonus/srs_v2/CSAI203_SRS_v2_Team_202401652.pdf       "CSAI203_SRS_v2_${TEAM}_${REP}.pdf"
-copy_pdf docs/bonus/design_v2/CSAI203_Design_v2_Team_202401652.pdf "CSAI203_Design_v2_${TEAM}_${REP}.pdf"
+copy_pdf docs/bonus/report/CSAI203_BonusReport_Team05_202401652.pdf "CSAI203_BonusReport_${TEAM}_${REP}.pdf"
+copy_pdf docs/bonus/srs_v2/CSAI203_SRS_v2_Team05_202401652.pdf       "CSAI203_SRS_v2_${TEAM}_${REP}.pdf"
+copy_pdf docs/bonus/design_v2/CSAI203_Design_v2_Team05_202401652.pdf "CSAI203_Design_v2_${TEAM}_${REP}.pdf"
 if git show "$BRANCH:docs/bonus/report/BonusReport.html" | grep -q "TEAM TO "; then
   echo "Warning: the Bonus Report still has TEAM TO WRITE / TEAM TO ADD boxes." >&2
 fi
