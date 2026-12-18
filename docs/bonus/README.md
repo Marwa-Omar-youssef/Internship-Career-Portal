@@ -7,6 +7,7 @@ replace the team's Bonus Report, which must be written by the team. Each item wa
 | Item | Branch | Main files | Tests |
 |---|---|---|---|
 | 1B Application Factory | `bonus/app-factory` | `src/config.py`, `src/app.py` | `tests/test_bonus_app_factory.py` |
+| 1D Singleton, Adapter, Strategy | `bonus/design-patterns` | `src/core/db_singleton.py`, `src/core/pdf_adapter.py`, `src/core/ranking.py`, `src/models/skill_gap.py` | `tests/test_bonus_design_patterns.py` |
 | 1C Repository Pattern | `bonus/repository-pattern` | `src/repositories/*`, `src/models/*` | `tests/test_bonus_repository_pattern.py`, `tests/test_architecture.py` |
 
 ## 1B: Application Factory, `create_app(config_name)`
@@ -111,3 +112,38 @@ layer.
   `Repository.get`).
 - Transactions that mix rules and writes need the cursor passed explicitly from the model to
   the repository methods.
+
+## 1D: Singleton, Adapter and Strategy
+
+The course asks for at least two of these patterns. ICP uses all three, each where it solves a
+real problem.
+
+**Singleton: `Database` in `src/core/db_singleton.py`.** The whole app shares one MySQL
+connection pool per database target, held in the class attribute `Database._pools`. Every
+repository borrows a connection with `Database.get_connection()` and returns it when done.
+- *Why:* opening a new MySQL connection per query is slow. A single shared pool also caps the
+  number of connections; requests that find no free connection wait up to `DB_POOL_TIMEOUT`.
+- *Trade-off:* shared global state. Tests must replace it (`tests/conftest.py` does), and the
+  pools are keyed by the settings so different configurations never share connections.
+
+**Adapter: `PypdfAdapter` in `src/core/pdf_adapter.py`.** `Resume.is_readable_pdf()` (FR-09) needs
+to know whether an upload is a real, unencrypted PDF with pages. The application only knows the
+small `PdfInspector` interface (`is_readable`, `page_count`). `PypdfAdapter` translates those
+calls into the third-party `pypdf.PdfReader` API and its exceptions.
+- *Why:* only one file depends on pypdf. A library change or a breaking pypdf release is
+  handled in the adapter, and tests can pass a fake inspector.
+- *Trade-off:* one more class and interface for a single library call.
+
+**Strategy: `RankingStrategy` in `src/core/ranking.py`.** Each "Sort" option on the opportunities
+page is a strategy class with the same `rank(listings, context)` method: `NewestFirst`,
+`DeadlineFirst` and `OldestFirst`. `JobListing.search()` asks `ranking_for(sort)` for the
+strategy and applies it without knowing how it ranks. Unknown values fall back to newest first.
+- *Why:* adding an ordering means adding one class to `RANKING_STRATEGIES`; no controller or
+  query changes. Bonus 2 uses this to add "Best skill match".
+- *Trade-off:* the repository's SQL still orders the rows first, so the database-backed
+  strategies repeat an order the database already gives. They are kept so every option is
+  handled the same way.
+
+**Also in this branch.** The FR-16 skill comparison was calculated inside
+`skill_gap_controller`. It now lives in the `SkillGap` model (`src/models/skill_gap.py`), so the
+controller has no business logic. Bonus 2's ranking reuses it.

@@ -1,12 +1,17 @@
 from src.core.business_rules import can_change_listing_status
+from src.core.ranking import ranking_for
 from src.repositories.base import Repository
 from src.repositories.job_listing_repository import JobListingRepository
 
 
 class JobListing:
     @staticmethod
-    def search(filters=None, student_id=None):
-        return JobListingRepository.search(filters, student_id)
+    def search(filters=None, student_id=None, context=None):
+        """Open listings matching the filters, ordered by the chosen ranking Strategy."""
+        listings = JobListingRepository.search(filters, student_id)
+        if listings is None:
+            return listings
+        return ranking_for((filters or {}).get('sort')).rank(list(listings), context)
 
     @staticmethod
     def get(listing_id):
