@@ -9,6 +9,7 @@ replace the team's Bonus Report, which must be written by the team. Each item wa
 | 1A Blueprints | `bonus/blueprints` | `src/controllers/__init__.py`, `src/app.py` | `tests/test_bonus_blueprints.py` |
 | 1B Application Factory | `bonus/app-factory` | `src/config.py`, `src/app.py` | `tests/test_bonus_app_factory.py` |
 | 1D Singleton, Adapter, Strategy | `bonus/design-patterns` | `src/core/db_singleton.py`, `src/core/pdf_adapter.py`, `src/core/ranking.py`, `src/models/skill_gap.py` | `tests/test_bonus_design_patterns.py` |
+| 3 test_client integration & coverage | `bonus/test-coverage` | `.github/workflows/ci.yml`, `requirements.txt` | `tests/test_bonus_http_integration.py` |
 | 1C Repository Pattern | `bonus/repository-pattern` | `src/repositories/*`, `src/models/*` | `tests/test_bonus_repository_pattern.py`, `tests/test_architecture.py` |
 
 ## 1A: Domain-based Flask Blueprints
@@ -173,3 +174,45 @@ strategy and applies it without knowing how it ranks. Unknown values fall back t
 **Also in this branch.** The FR-16 skill comparison was calculated inside
 `skill_gap_controller`. It now lives in the `SkillGap` model (`src/models/skill_gap.py`), so the
 controller has no business logic. Bonus 2's ranking reuses it.
+
+## 3: Flask test-client integration suite and coverage (≥ 80%)
+
+**Integration suite.** `tests/test_bonus_http_integration.py` drives one end-to-end journey with
+`app.test_client()`. Every step is a real HTTP request through route → controller → model →
+repository → MySQL (and résumé files); nothing is mocked. The journey covers:
+- registration, including a duplicate e-mail;
+- login, including a wrong password;
+- the company profile;
+- publishing a listing with a required skill;
+- the student profile with a PDF résumé;
+- search, favorites and the skill gap;
+- applying;
+- the recruiter's applicant board, including opening the résumé PDF (another student gets 404);
+- a status change, a private note and student-facing feedback;
+- the student's view (feedback shown, private note hidden);
+- marking a notification read;
+- role separation and logout.
+
+It also adds to the existing `test_client` suites:
+- `tests/test_mysql_integration.py`: the recruitment journey;
+- `tests/mysql_fr_audit_probe.py`: 113 checks covering all 20 FRs.
+
+These tests write only to `internship_career_portal_test`, and only when
+`ICP_MYSQL_INTEGRATION=1` is set. Each deletes exactly the rows it created.
+
+**Coverage in GitHub Actions.** `pytest-cov` measures `src/controllers` and `src/repositories`,
+and the build fails below 80% (`--cov-fail-under=80`). The table is written to the job summary
+page of each run, which you can screenshot for the Bonus Report.
+- "Unit and route tests" job: the whole unit suite.
+- "Live MySQL tests" job: the whole suite plus the live MySQL and `test_client` integration tests.
+
+| Run (local, 2026-12-19) | Tests | Coverage of controllers + repositories |
+|---|---|---|
+| Unit suite (`APP_ENV=testing`) | 614 passed, 4 skipped | 92.4% |
+| Full suite with live MySQL (`ICP_MYSQL_INTEGRATION=1`) | 618 passed | 95.5% |
+
+Run it locally:
+
+```bash
+pytest -q --cov=src/controllers --cov=src/repositories --cov-report=term-missing --cov-fail-under=80
+```
