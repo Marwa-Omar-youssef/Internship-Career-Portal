@@ -1,0 +1,22 @@
+# TLS reverse proxy for the ICP app (NFR-02: browser-server traffic over HTTPS).
+# Used by docker-compose.tls.yml. Caddy terminates TLS and forwards to the
+# Flask/gunicorn container, adding X-Forwarded-For/-Proto/-Host headers.
+#
+# ICP_HOSTNAME=localhost (default) uses Caddy's internal certificate authority,
+# so browsers show a warning until that CA is trusted (see README, HTTPS section).
+# For a real public hostname, remove the "tls internal" line and Caddy obtains a
+# publicly trusted certificate automatically (ports 80 and 443 must be reachable).
+{
+	# Our own HTTP->HTTPS redirect below keeps the published HTTPS port.
+	auto_https disable_redirects
+}
+
+https://{$ICP_HOSTNAME:localhost} {
+	tls internal
+	encode gzip
+	reverse_proxy app:8000
+}
+
+http://{$ICP_HOSTNAME:localhost} {
+	redir https://{http.request.host}:{$HTTPS_PORT:8443}{uri} 308
+}

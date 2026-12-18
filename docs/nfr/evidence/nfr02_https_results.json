@@ -1,0 +1,56 @@
+{
+  "https": "https://localhost:8443",
+  "results": [
+    {
+      "check": "HTTPS /login answers 200 with a certificate verified against the CA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Strict-Transport-Security header on HTTPS",
+      "passed": true,
+      "detail": "max-age=31536000"
+    },
+    {
+      "check": "X-Frame-Options DENY and X-Content-Type-Options nosniff",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "HTTP redirects to HTTPS",
+      "passed": true,
+      "detail": "308 -> https://localhost:8443/login"
+    },
+    {
+      "check": "login redirect stays on https://",
+      "passed": true,
+      "detail": "/student"
+    },
+    {
+      "check": "session cookie is Secure",
+      "passed": true,
+      "detail": "Secure; HttpOnly; Path=/; SameSite=Lax"
+    },
+    {
+      "check": "session cookie is HttpOnly",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "authenticated page served over HTTPS",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "TLS 1.2 or newer negotiated",
+      "passed": true,
+      "detail": "TLSv1.3"
+    },
+    {
+      "check": "app port is not reachable directly (proxy only)",
+      "passed": true,
+      "detail": "http://127.0.0.1:8000"
+    }
+  ],
+  "passed": true
+}

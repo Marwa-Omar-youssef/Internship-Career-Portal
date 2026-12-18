@@ -1,0 +1,29 @@
+{
+  "run_at_utc": "2026-12-18T21:39:19+00:00",
+  "base_url": "https://localhost:8443",
+  "client_host": "Darwin arm64 / Python 3.12.7",
+  "concurrent_users": 20,
+  "rounds_per_user": 15,
+  "pages": [
+    "/student",
+    "/opportunities",
+    "/opportunities?q=data",
+    "/opportunities?type=Internship&sort=newest",
+    "/opportunities?work_mode=Remote&sort=deadline",
+    "/my-applications",
+    "/favorites",
+    "/notifications"
+  ],
+  "requests_expected": 2440,
+  "requests_completed": 2440,
+  "errors": 0,
+  "error_examples": [],
+  "wall_seconds": 4.82,
+  "throughput_rps": 505.9,
+  "median_ms": 35.3,
+  "p95_ms": 67.3,
+  "max_ms": 512.0,
+  "share_within_3s": 1.0,
+  "target": ">= 95% of requests within 3 s, 0 errors",
+  "passed": true
+}

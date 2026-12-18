@@ -16,3 +16,5 @@ tests
 deployment
 *.md
 .DS_Store
+*.pdf
+scripts

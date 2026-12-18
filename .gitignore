@@ -7,3 +7,11 @@ venv/
 uploads/
 *.save
 .pytest_cache/
+
+# Submission archive built by scripts/make_submission_zip.sh
+*_Phase5.zip
+*_Phase5.expected.txt
+*_Phase5.actual.txt
+caddy-root.crt
+http_journey_state.json
+journey.json

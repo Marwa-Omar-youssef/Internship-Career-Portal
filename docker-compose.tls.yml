@@ -1,0 +1,42 @@
+# HTTPS deployment (NFR-02): adds a Caddy TLS reverse proxy in front of the app.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
+#
+# Then open https://localhost:8443 (HTTP on :8080 redirects to HTTPS). The app's
+# own port is no longer published, so it is reachable only through the proxy;
+# this is what makes TRUST_PROXY safe. Session cookies are sent only over HTTPS
+# and responses carry Strict-Transport-Security.
+
+services:
+  app:
+    environment:
+      SESSION_COOKIE_SECURE: "true"
+      TRUST_PROXY: "true"
+    ports: !reset []
+
+  proxy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      ICP_HOSTNAME: ${ICP_HOSTNAME:-localhost}
+      HTTPS_PORT: ${HTTPS_PORT:-8443}
+    ports:
+      - "${HTTPS_PORT:-8443}:443"
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./deployment/tls/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider --no-check-certificate https://localhost/login || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  caddy-data:
+  caddy-config:

@@ -77,3 +77,18 @@ Other fix: the navigation bar showed recruiters an *Opportunities* link that onl
 | NFR-04 Data integrity | Verified live (duplicates, transitions, résumé references) |
 | NFR-05 Compatibility | Needs manual cross-browser and 360 px checks |
 | NFR-06 Maintainability | `tests/test_architecture.py`: no SQL in controllers; the exception list is now empty |
+
+## 5. Final compliance follow-up (2026-12-18)
+
+The final compliance audit re-checked the points above.
+
+| Point | Outcome |
+|---|---|
+| Published → Draft | **Fixed.** `LISTING_TRANSITIONS` in `business_rules.py` is enforced in `JobListing.save`; published listings show "Save changes" only |
+| `/my-applications/resume` without a form | **Fixed.** My applications shows the latest résumé and an upload form |
+| Live résumé test needing local files | **Fixed.** The test now creates and removes its own data and PDF. The journey test finds the seeded recruiter by e-mail. Both pass on a fresh database, and CI now runs them |
+| New: connection pool exhaustion | **Fixed.** More simultaneous requests than pooled connections returned HTTP 500; requests now wait for a free connection (`DB_POOL_SIZE`, `DB_POOL_TIMEOUT`) |
+| Location filter exact match | **Unchanged.** It satisfies FR-07 as written. A partial match would mean rewriting two members' tests, so it is left for a team decision |
+| Notification wording | **Unchanged** (pinned by Marwa's tests) |
+
+The NFR status in section 4 is superseded by `docs/nfr/README.md`: NFR-01, 02, 04 and 06 are verified; NFR-05 is verified in Chrome and Firefox; NFR-03 and the Safari and Edge runs need people.

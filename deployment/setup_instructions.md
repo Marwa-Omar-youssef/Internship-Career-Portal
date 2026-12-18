@@ -10,7 +10,15 @@ From the project root:
 
 The first start creates the 13 tables from `deployment/db/schema.sql` and loads the skill list (plus demo data if enabled) through `deployment/docker/mysql-init/01-init-icp.sh`. Data persists in the `mysql-data` and `resume-uploads` volumes. `docker compose down` stops the stack and keeps the data; `docker compose down -v` deletes it. See the README section "Run with Docker" for details and inspection commands.
 
-For HTTPS, run a TLS-terminating reverse proxy in front of port 8000 and set `SESSION_COOKIE_SECURE=true` and `TRUST_PROXY=true`.
+### With HTTPS (NFR-02)
+
+Run `docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build` and open `https://localhost:8443`.
+
+- A Caddy proxy terminates TLS and redirects HTTP (port 8080) to HTTPS.
+- The app is reachable only through the proxy and runs with secure cookies and HSTS.
+- For a public server, set `ICP_HOSTNAME` and remove `tls internal` from `deployment/tls/Caddyfile` to get a publicly trusted certificate.
+
+See the README section "HTTPS (NFR-02)" for details.
 
 ## Option B: Local setup
 
