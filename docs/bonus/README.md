@@ -6,9 +6,35 @@ replace the team's Bonus Report, which must be written by the team. Each item wa
 
 | Item | Branch | Main files | Tests |
 |---|---|---|---|
+| 1A Blueprints | `bonus/blueprints` | `src/controllers/__init__.py`, `src/app.py` | `tests/test_bonus_blueprints.py` |
 | 1B Application Factory | `bonus/app-factory` | `src/config.py`, `src/app.py` | `tests/test_bonus_app_factory.py` |
 | 1D Singleton, Adapter, Strategy | `bonus/design-patterns` | `src/core/db_singleton.py`, `src/core/pdf_adapter.py`, `src/core/ranking.py`, `src/models/skill_gap.py` | `tests/test_bonus_design_patterns.py` |
 | 1C Repository Pattern | `bonus/repository-pattern` | `src/repositories/*`, `src/models/*` | `tests/test_bonus_repository_pattern.py`, `tests/test_architecture.py` |
+
+## 1A: Domain-based Flask Blueprints
+
+**What it is.**
+- Each controller module (`src/controllers/*_controller.py`) is one Flask `Blueprint` for one
+  feature area, for example `listing`, `applicant` or `interview`.
+- `src/controllers/__init__.py` groups the 11 blueprints into four domains: `auth`, `student`,
+  `recruiter` and `shared` (`BLUEPRINT_DOMAINS`).
+- `create_app()` registers them with `register_blueprints(app)`.
+- The role guard in `src/app.py` builds its "Students only" and "Recruiters only" lists from
+  the same domains, so a new blueprint only has to be added in one place.
+
+**History.** The team already split the routes into per-feature blueprints in Phase 4. This
+branch adds the domain grouping and the shared registration, and makes the role guard use them.
+URLs did not change.
+
+**Benefits.**
+- Each feature's routes are in one small file.
+- Access rules follow the domain a blueprint belongs to.
+- Features can be added without touching the others.
+
+**Trade-offs.**
+- More modules and imports.
+- Blueprints share one app-wide `before_request` guard. That keeps access control in one place,
+  but it means the guard has to know about the domains.
 
 ## 1B: Application Factory, `create_app(config_name)`
 
