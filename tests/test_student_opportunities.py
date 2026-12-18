@@ -10,6 +10,7 @@ from src.app import create_app
 from src.controllers.profile_controller import _save_resume_upload
 from src.core.db_singleton import Database
 from src.models.application import Application
+from src.models.favorite import Favorite
 from src.models.job_listing import JobListing
 from src.models.resume import Resume
 from src.models.student import Student
@@ -86,7 +87,7 @@ def test_opportunity_detail_hides_unpublished_from_students(monkeypatch):
     monkeypatch.setattr(JobListing, 'get', staticmethod(lambda _id: {
         'listing_id': 8, 'status': 'Draft', 'deadline': date.today() + timedelta(days=2),
     }))
-    monkeypatch.setattr('src.core.db_singleton.query', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(Favorite, 'all', staticmethod(lambda _sid: []))
     monkeypatch.setattr(Application, 'exists', staticmethod(lambda *_args: False))
     client, _ = client_for()
     response = client.get('/opportunities/8')
@@ -98,7 +99,7 @@ def test_opportunity_detail_hides_expired_listing_from_students(monkeypatch):
     monkeypatch.setattr(JobListing, 'get', staticmethod(lambda _id: {
         'listing_id': 8, 'status': 'Published', 'deadline': date.today() - timedelta(days=1),
     }))
-    monkeypatch.setattr('src.core.db_singleton.query', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(Favorite, 'all', staticmethod(lambda _sid: []))
     monkeypatch.setattr(Application, 'exists', staticmethod(lambda *_args: False))
     client, _ = client_for()
     assert client.get('/opportunities/8').status_code == 404
@@ -195,12 +196,14 @@ def test_application_model_persists_student_listing_resume_and_notifies_recruite
         def __init__(self):
             self.statements = []
             self.lastrowid = 61
+            # Listing/résumé check finds recruiter 55; duplicate check finds nothing.
+            self.rows = [(55,), None]
 
         def execute(self, sql, params):
             self.statements.append((sql, params))
 
         def fetchone(self):
-            return (55,)
+            return self.rows.pop(0)
 
         def close(self):
             pass
@@ -226,11 +229,12 @@ def test_application_model_persists_student_listing_resume_and_notifies_recruite
     monkeypatch.setattr(Database, 'get_connection', staticmethod(lambda: connection))
     assert Application.submit(4, 8, 9) == 61
     assert connection.cur.statements[0][1] == (9, 4, 8)
-    assert connection.cur.statements[1] == (
+    assert connection.cur.statements[1][1] == (4, 8)  # duplicate-application check
+    assert connection.cur.statements[2] == (
         'INSERT INTO applications (student_id,listing_id,resume_id) VALUES (%s,%s,%s)',
         (4, 8, 9),
     )
-    assert connection.cur.statements[2][1][1] == 55
+    assert connection.cur.statements[3][1][1] == 55
     assert connection.committed
 
 

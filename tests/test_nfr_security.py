@@ -176,6 +176,7 @@ ANY_LOGGED_IN = {'home', 'auth.logout', 'notification.index', 'notification.mark
 STUDENT_ONLY = {'student.dashboard', 'profile.student_profile', 'opportunity.index',
                 'opportunity.details', 'opportunity.favorites', 'opportunity.toggle_favorite',
                 'application.apply', 'application.mine', 'application.withdraw',
+                'application.upload_resume',
                 'skill_gap.analyze'}
 RECRUITER_ONLY = {'recruiter.dashboard', 'profile.recruiter_profile', 'listing.listings',
                   'listing.form', 'listing.close', 'applicant.board', 'applicant.review',

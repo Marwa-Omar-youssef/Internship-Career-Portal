@@ -31,10 +31,14 @@ SQL_STATEMENT = re.compile(
     r'|UPDATE\s+\w+[\s\S]*?\sSET\s|DELETE\s+FROM\s+\w+)')
 DB_MODULE = 'src.core.db_singleton'
 
+# Pure functions a model may import from web libraries: they read no request state.
+MODEL_PURE_HELPERS = {
+    ('werkzeug.utils', 'secure_filename'),  # Resume.store(): safe original file name (FR-09)
+}
+
 # file name -> kinds of rule breaks tolerated there (see module docstring).
 CONTROLLER_DB_EXCEPTIONS = {
     'listing_controller.py': {'db helper', 'sql'},      # close(): UPDATE job_listings (Marwa)
-    'opportunity_controller.py': {'db helper', 'sql'},  # details(): favorites lookup (Maryam)
 }
 
 
@@ -99,7 +103,8 @@ def test_models_and_core_do_not_depend_on_controllers_or_request_state(path):
     for module, name, line in imported_modules(parse(path)):
         if module.startswith('src.controllers') or module == 'src.app':
             problems.append(f'line {line}: imports {module}')
-        if path in MODELS and module.split('.')[0] in {'flask', 'werkzeug'}:
+        if (path in MODELS and module.split('.')[0] in {'flask', 'werkzeug'}
+                and (module, name) not in MODEL_PURE_HELPERS):
             problems.append(f'line {line}: model imports {module}.{name or ""}')
         if path in CORE and module.startswith('src.models'):
             problems.append(f'line {line}: core helper imports {module}')

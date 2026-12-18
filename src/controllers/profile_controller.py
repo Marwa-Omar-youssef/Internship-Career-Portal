@@ -1,10 +1,7 @@
 from pathlib import Path
-from uuid import uuid4
 
 from flask import (Blueprint, abort, current_app, flash, redirect, render_template,
                    request, send_file, session, url_for)
-from werkzeug.utils import secure_filename
-from pypdf import PdfReader
 
 from src.config import BASE_DIR
 from src.core.db_singleton import Database
@@ -102,40 +99,25 @@ def _save_resume_upload(student_id):
     upload = request.files.get('resume')
     if not upload or not upload.filename:
         return
-    if not upload.filename.lower().endswith('.pdf'):
-        flash('Résumé must be a PDF file.', 'error')
+    ok, error = Resume.check_upload(upload)
+    if not ok:
+        flash(error, 'error')
         return
-    upload.stream.seek(0, 2)
-    size = upload.stream.tell()
-    upload.stream.seek(0)
-    if size > 5 * 1024 * 1024:
-        flash('Résumé must be 5 MB or smaller.', 'error')
-        return
-    if size == 0:
-        flash('Résumé file is empty.', 'error')
-        return
-    upload.stream.seek(0)
-    try:
-        pdf = PdfReader(upload.stream, strict=True)
-        if pdf.is_encrypted or not pdf.pages:
-            raise ValueError('PDF is encrypted or has no pages.')
-        if pdf.trailer['/Root'].get('/Type') != '/Catalog':
-            raise ValueError('PDF catalog is missing.')
-    except Exception:
-        flash('The uploaded file is not a valid, readable PDF.', 'error')
-        return
+    _store_resume(student_id, upload)
 
-    upload.stream.seek(0)
-    directory = Path(current_app.config['UPLOAD_FOLDER'])
-    directory.mkdir(parents=True, exist_ok=True)
-    original = secure_filename(upload.filename) or 'resume.pdf'
-    stored_path = directory / f'{uuid4().hex}.pdf'
+
+def _store_resume(student_id, upload):
+    """Save a validated résumé file and its row; remove the file if the row fails."""
+    stored_path = None
     try:
-        upload.save(stored_path)
-        Student.add_resume(student_id, original, str(stored_path))
+        original, stored_path = Resume.store(upload, current_app.config['UPLOAD_FOLDER'])
+        Student.add_resume(student_id, original, stored_path)
     except Exception:
-        stored_path.unlink(missing_ok=True)
+        if stored_path:
+            Path(stored_path).unlink(missing_ok=True)
         flash('The résumé could not be saved. Please try again.', 'error')
+        return False
+    return True
 
 
 def _resolve_resume_file(stored_path):
