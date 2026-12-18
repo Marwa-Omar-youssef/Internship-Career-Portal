@@ -1,4 +1,18 @@
-# Local setup
+# Setup and deployment
+
+## Option A: Docker (app + MySQL)
+
+From the project root:
+
+1. Copy `.env.example` to `.env` and set `SECRET_KEY` (at least 32 random characters), `MYSQL_ROOT_PASSWORD` and `MYSQL_APP_PASSWORD`. Set `ICP_LOAD_DEMO_DATA=true` only for a local demo.
+2. Run `docker compose up -d --build`, then `docker compose ps` until both services are `healthy`.
+3. Open `http://localhost:8000`.
+
+The first start creates the 13 tables from `deployment/db/schema.sql` and loads the skill list (plus demo data if enabled) through `deployment/docker/mysql-init/01-init-icp.sh`. Data persists in the `mysql-data` and `resume-uploads` volumes. `docker compose down` stops the stack and keeps the data; `docker compose down -v` deletes it. See the README section "Run with Docker" for details and inspection commands.
+
+For HTTPS, run a TLS-terminating reverse proxy in front of port 8000 and set `SESSION_COOKIE_SECURE=true` and `TRUST_PROXY=true`.
+
+## Option B: Local setup
 
 1. Install Python 3.10+ and MySQL 8+.
 2. From the project root, create a virtual environment and install the application dependencies:
@@ -14,4 +28,4 @@
 5. Start the app from the project root with `python -m src.app`, then visit `http://127.0.0.1:5000`.
 6. Recruiters and Students can register from the login page. Student résumé PDFs are stored in `uploads/resumes` unless `UPLOAD_FOLDER` is configured.
 
-For deployment, use a production WSGI server behind HTTPS, set `APP_ENV=production`, provide a private random `SECRET_KEY` of at least 32 characters using a secure local generator or secret manager, and set `SESSION_COOKIE_SECURE=true`. Startup without `APP_ENV=development` rejects missing or weak secrets, including when the environment mode is not specified. Store the key in the deployment environment rather than in source control. Local HTTP development can leave `SESSION_COOKIE_SECURE=false`. Ensure the résumé upload directory is writable and backed up. Do not expose the Flask development server to the public internet.
+For deployment without Docker, use a production WSGI server (gunicorn is in `requirements.txt`: `gunicorn --bind 0.0.0.0:8000 src.app:app`) behind HTTPS, set `APP_ENV=production`, provide a private random `SECRET_KEY` of at least 32 characters using a secure local generator or secret manager, and set `SESSION_COOKIE_SECURE=true`. Startup without `APP_ENV=development` rejects missing or weak secrets, including when the environment mode is not specified. Store the key in the deployment environment rather than in source control. Local HTTP development can leave `SESSION_COOKIE_SECURE=false`. Ensure the résumé upload directory is writable and backed up. Do not expose the Flask development server to the public internet.

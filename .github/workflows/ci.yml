@@ -1,0 +1,104 @@
+# Phase 5 CI: on every push and pull request, run the automated test suite and
+# build and verify the Docker image (CSAI 203 Course Project, Phase 5).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit and route tests
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q src tests
+      - run: pytest -q
+
+  mysql-integration:
+    name: Live MySQL tests (isolated test database)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password --silent"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      APP_ENV: development
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: ci-root-password
+      DB_NAME: internship_career_portal_test
+      ICP_MYSQL_INTEGRATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Create the test database from the approved schema and seed
+        env:
+          MYSQL_PWD: ci-root-password
+        run: |
+          sed 's/internship_career_portal/internship_career_portal_test/g' deployment/db/schema.sql \
+            | mysql -h 127.0.0.1 -uroot
+          mysql -h 127.0.0.1 -uroot internship_career_portal_test < deployment/db/seed.sql
+      # tests/test_mysql_integration.py is not run here: its two Phase 4 checks
+      # rely on rows and résumé files from a developer's local test database.
+      - name: Run the live 20-FR audit against MySQL
+        run: pytest -q tests/test_mysql_fr_audit.py
+
+  docker:
+    name: Build and verify Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate throwaway secrets for this run
+        run: |
+          {
+            echo "SECRET_KEY=$(openssl rand -hex 32)"
+            echo "MYSQL_ROOT_PASSWORD=$(openssl rand -hex 16)"
+            echo "MYSQL_APP_PASSWORD=$(openssl rand -hex 16)"
+            echo "ICP_LOAD_DEMO_DATA=true"
+          } > .env
+      - name: Build image
+        run: docker compose build
+      - name: Start app and MySQL, wait until healthy
+        run: |
+          docker compose up -d
+          for i in $(seq 1 60); do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' icp-app-1 2>/dev/null)" = healthy ]; then break; fi
+            sleep 3
+          done
+          docker compose ps
+          test "$(docker inspect -f '{{.State.Health.Status}}' icp-app-1)" = healthy
+      - name: Smoke-test the running application
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8000/login | grep -q 'csrf_token'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/student)" = 302
+          docker compose exec -T db sh -c \
+            'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"internship_career_portal\""' \
+            | grep -qx 13
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down -v
