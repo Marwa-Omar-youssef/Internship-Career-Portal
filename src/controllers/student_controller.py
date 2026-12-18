@@ -6,4 +6,5 @@ bp=Blueprint('student',__name__)
 @bp.route('/student')
 def dashboard():
     student=Student.by_user(session['user_id'])
-    return render_template('student/dashboard.html',student=student,applications=Application.for_student(student['student_id'])[:5],notifications=Notification.all(session['user_id'])[:5],resumes=Student.resumes(student['student_id']))
+    notifications=Notification.all(session['user_id'])
+    return render_template('student/dashboard.html',student=student,applications=Application.for_student(student['student_id'])[:5],notifications=notifications[:5],unread_count=Notification.unread_count(notifications),resumes=Student.resumes(student['student_id']))

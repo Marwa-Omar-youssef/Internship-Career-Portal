@@ -172,6 +172,7 @@ def test_session_cookie_flags(secure_cookie):
 # test_every_route_has_an_access_rule fail until its access rule is decided here.
 PUBLIC = {'static', 'auth.login', 'auth.register'}
 ANY_LOGGED_IN = {'home', 'auth.logout', 'notification.index', 'notification.mark_read',
+                 'notification.mark_all_read',  # FR-22 (SRS v2.0)
                  'profile.download_resume'}
 STUDENT_ONLY = {'student.dashboard', 'profile.student_profile', 'opportunity.index',
                 'opportunity.details', 'opportunity.favorites', 'opportunity.toggle_favorite',
@@ -180,7 +181,8 @@ STUDENT_ONLY = {'student.dashboard', 'profile.student_profile', 'opportunity.ind
                 'skill_gap.analyze'}
 RECRUITER_ONLY = {'recruiter.dashboard', 'profile.recruiter_profile', 'listing.listings',
                   'listing.form', 'listing.close', 'applicant.board', 'applicant.review',
-                  'interview.form'}
+                  'interview.form',
+                  'listing.duplicate', 'applicant.export_csv'}  # FR-24, FR-25 (SRS v2.0)
 HOME_FOR = {'Student': '/student', 'Recruiter': '/recruiter'}
 
 

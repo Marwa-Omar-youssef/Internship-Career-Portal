@@ -39,6 +39,27 @@ class JobListingRepository:
         """Returns True when a row was changed."""
         return execute("UPDATE job_listings SET status='Closed' WHERE listing_id=%s AND recruiter_id=%s AND status<>'Closed'", (listing_id, recruiter_id))[1] > 0
 
+    @staticmethod
+    def skill_ids_for(listing_ids):
+        """{listing_id: set of required skill ids} for the given listings (FR-21)."""
+        result = {listing_id: set() for listing_id in listing_ids}
+        if not listing_ids:
+            return result
+        placeholders = ','.join(['%s'] * len(listing_ids))
+        for row in query(f"SELECT listing_id,skill_id FROM listing_skills WHERE listing_id IN ({placeholders})", tuple(listing_ids), all=True):
+            result[row['listing_id']].add(row['skill_id'])
+        return result
+
+    @staticmethod
+    def lock_owned_copy_source(cursor, listing_id, recruiter_id):
+        """The fields a duplicate copies (FR-24), locked until commit; None if not theirs."""
+        cursor.execute("SELECT title,description,requirements,opportunity_type,location,work_mode,duration,deadline FROM job_listings WHERE listing_id=%s AND recruiter_id=%s FOR UPDATE", (listing_id, recruiter_id))
+        return cursor.fetchone()
+
+    @staticmethod
+    def copy_skills(cursor, from_listing_id, to_listing_id):
+        cursor.execute("INSERT INTO listing_skills (listing_id,skill_id) SELECT %s,skill_id FROM listing_skills WHERE listing_id=%s", (to_listing_id, from_listing_id))
+
     # ----- used inside JobListing.save()'s transaction -----
     @staticmethod
     def lock_owned(cursor, listing_id, recruiter_id):

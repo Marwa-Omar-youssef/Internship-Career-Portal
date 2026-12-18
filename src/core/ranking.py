@@ -51,7 +51,31 @@ class OldestFirst(_ByField):
     name, label, field = 'oldest', 'Oldest', 'published_at'
 
 
-RANKING_STRATEGIES = {strategy.name: strategy for strategy in (NewestFirst(), DeadlineFirst(), OldestFirst())}
+class BestSkillMatch(RankingStrategy):
+    """FR-21 (SRS v2.0): highest share of required skills the Student has first.
+
+    A rule-based ordering (the FR-16 percentage), not an AI recommendation.
+    context: {'student_skill_ids': set, 'listing_skill_ids': {listing_id: set}}.
+    Each returned listing is a copy with 'match_percent' added (None when the
+    listing requires no skills; such listings come last). Ties: soonest deadline.
+    """
+    name, label = 'match', 'Best skill match'
+
+    @staticmethod
+    def percent(student_skill_ids, required):
+        return round(len(required & student_skill_ids) * 100 / len(required)) if required else None
+
+    def rank(self, listings, context=None):
+        context = context or {}
+        mine = set(context.get('student_skill_ids') or ())
+        required_by_listing = context.get('listing_skill_ids') or {}
+        scored = [dict(listing, match_percent=self.percent(mine, set(required_by_listing.get(listing.get('listing_id'), ()))))
+                  for listing in listings]
+        scored = DeadlineFirst().rank(scored)  # tie-break, kept by the stable sort below
+        return sorted(scored, key=lambda l: (l['match_percent'] is None, -(l['match_percent'] or 0)))
+
+
+RANKING_STRATEGIES = {strategy.name: strategy for strategy in (NewestFirst(), DeadlineFirst(), OldestFirst(), BestSkillMatch())}
 DEFAULT_RANKING = 'newest'
 
 

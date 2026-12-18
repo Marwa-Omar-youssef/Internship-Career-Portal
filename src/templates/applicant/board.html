@@ -2,7 +2,7 @@
 {% block title %}Applicants | ICP{% endblock %}
 {% block content %}
 <p class="eyebrow">Applicant shortlisting board</p>
-<div class="page-heading"><div><h1>{{ listing.title }}</h1><p class="lede">Organize applicants into the four recruitment review groups.</p></div></div>
+<div class="page-heading"><div><h1>{{ listing.title }}</h1><p class="lede">Organize applicants into the four recruitment review groups.</p></div><a class="button secondary" href="{{ url_for('applicant.export_csv',listing_id=listing.listing_id) }}">Export applicants (CSV)</a></div>
 <form method="get" class="filter-bar">
   <label>Filter by application status
     <select name="status">

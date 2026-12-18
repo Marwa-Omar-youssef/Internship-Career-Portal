@@ -32,4 +32,5 @@ def toggle_favorite(listing_id):
     return redirect(request.referrer or url_for('opportunity.index'))
 @bp.route('/favorites')
 def favorites():
-    student=Student.by_user(session['user_id']); return render_template('opportunity/favorites.html',listings=Favorite.all(student['student_id']))
+    student=Student.by_user(session['user_id']); listings=Favorite.all(student['student_id'])
+    return render_template('opportunity/favorites.html',listings=listings,closing_soon=Favorite.closing_soon(listings))

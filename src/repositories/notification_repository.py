@@ -10,6 +10,11 @@ class NotificationRepository:
     def mark_read(notification_id, user_id):
         execute("UPDATE notifications SET is_read=TRUE WHERE notification_id=%s AND user_id=%s", (notification_id, user_id))
 
+    @staticmethod
+    def mark_all_read(user_id):
+        """Returns how many notifications changed (FR-22)."""
+        return execute("UPDATE notifications SET is_read=TRUE WHERE user_id=%s AND is_read=FALSE", (user_id,))[1]
+
     # The add_* methods run inside the caller's transaction (cursor), so a
     # notification is saved only if the change it reports is saved too.
     @staticmethod

@@ -39,6 +39,16 @@
             Applicants
         </a>
 
+        <form
+            method="POST"
+            action="{{ url_for('listing.duplicate', listing_id=item.listing_id) }}"
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="secondary">
+                Duplicate
+            </button>
+        </form>
+
         {% if item.status != 'Closed' %}
         <form
             method="POST"
