@@ -120,8 +120,8 @@ def test_close_form_contains_csrf_token_and_close_action_is_owned(monkeypatch):
     listing = {'listing_id': 73, 'title': 'Intern', 'status': 'Published', 'deadline': date.today()}
     monkeypatch.setattr(JobListing, 'owned_all', staticmethod(lambda _rid: [listing]))
     monkeypatch.setattr(JobListing, 'owned', staticmethod(lambda *_args: listing))
-    statements = []
-    monkeypatch.setattr('src.core.db_singleton.execute', lambda *args: statements.append(args))
+    closed = []
+    monkeypatch.setattr(JobListing, 'close', staticmethod(lambda *args: closed.append(args) or True))
     client, token = recruiter_client()
 
     page = client.get('/recruiter/listings')
@@ -130,12 +130,12 @@ def test_close_form_contains_csrf_token_and_close_action_is_owned(monkeypatch):
     assert page.status_code == 200
     assert f'name="csrf_token" value="{token}"'.encode() in page.data
     assert response.status_code == 302
-    assert statements == [("UPDATE job_listings SET status='Closed' WHERE listing_id=%s", (73,))]
+    assert closed == [(73, 31)]
 
 
 def test_close_action_cannot_change_another_recruiter_listing(monkeypatch):
     monkeypatch.setattr(JobListing, 'owned', staticmethod(lambda *_args: None))
-    monkeypatch.setattr('src.core.db_singleton.execute', lambda *_args: pytest.fail('Must not update an unowned listing.'))
+    monkeypatch.setattr(JobListing, 'close', staticmethod(lambda *_args: pytest.fail('Must not update an unowned listing.')))
     client, token = recruiter_client()
 
     response = client.post('/recruiter/listings/73/close', data={'csrf_token': token})

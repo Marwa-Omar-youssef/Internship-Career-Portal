@@ -92,7 +92,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="action" value="feedback">
 
-    <textarea name="feedback" rows="3">{{ application.student_feedback or '' }}</textarea>
+    <textarea name="feedback" rows="3" maxlength="{{ max_text_length }}">{{ application.student_feedback or '' }}</textarea>
 
     <button>Save feedback</button>
   </form>
@@ -114,7 +114,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="action" value="note">
 
-    <textarea name="note" rows="3" required></textarea>
+    <textarea name="note" rows="3" maxlength="{{ max_text_length }}" required></textarea>
 
     <button>Add private note</button>
   </form>

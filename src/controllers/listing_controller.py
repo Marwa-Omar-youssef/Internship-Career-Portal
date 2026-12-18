@@ -63,5 +63,5 @@ def close(listing_id):
     recruiter=Recruiter.by_user(session['user_id'])
     if not recruiter: abort(404)
     if not JobListing.owned(listing_id,recruiter['recruiter_id']): abort(404)
-    from src.core.db_singleton import execute
-    execute("UPDATE job_listings SET status='Closed' WHERE listing_id=%s",(listing_id,)); flash('Listing closed.','success'); return redirect(url_for('listing.listings'))
+    JobListing.close(listing_id,recruiter['recruiter_id'])
+    flash('Listing closed.','success'); return redirect(url_for('listing.listings'))
