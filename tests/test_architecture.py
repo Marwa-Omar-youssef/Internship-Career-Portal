@@ -37,9 +37,7 @@ MODEL_PURE_HELPERS = {
 }
 
 # file name -> kinds of rule breaks tolerated there (see module docstring).
-CONTROLLER_DB_EXCEPTIONS = {
-    'listing_controller.py': {'db helper', 'sql'},      # close(): UPDATE job_listings (Marwa)
-}
+CONTROLLER_DB_EXCEPTIONS = {}
 
 
 def parse(path):

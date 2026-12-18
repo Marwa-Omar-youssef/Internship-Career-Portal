@@ -24,8 +24,12 @@ def details(listing_id):
     return render_template('opportunity/details.html',listing=listing,skills=JobListing.skills(listing_id),student=student,already_applied=already_applied)
 @bp.post('/opportunities/<int:listing_id>/favorite')
 def toggle_favorite(listing_id):
-    student=Student.by_user(session['user_id']); saved=Favorite.toggle(student['student_id'],listing_id)
-    flash('Opportunity saved.' if saved else 'Opportunity removed from favorites.','success'); return redirect(request.referrer or url_for('opportunity.index'))
+    student=Student.by_user(session['user_id'])
+    try:
+        saved=Favorite.toggle(student['student_id'],listing_id)
+        flash('Opportunity saved.' if saved else 'Opportunity removed from favorites.','success')
+    except ValueError as e: flash(str(e),'error')
+    return redirect(request.referrer or url_for('opportunity.index'))
 @bp.route('/favorites')
 def favorites():
     student=Student.by_user(session['user_id']); return render_template('opportunity/favorites.html',listings=Favorite.all(student['student_id']))

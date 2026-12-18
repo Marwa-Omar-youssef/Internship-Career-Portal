@@ -16,6 +16,9 @@ def form(listing_id=None):
     if not recruiter: abort(404)
     listing=JobListing.owned(listing_id,recruiter['recruiter_id']) if listing_id else None
     if listing_id and not listing: abort(404)
+    if listing and listing['status']=='Closed':
+        flash('Closed listings cannot be edited or published again.','error')
+        return redirect(url_for('listing.listings'))
     skills=Skill.all()
     selected=[s['skill_id'] for s in JobListing.skills(listing_id)] if listing_id else []
     form_values={}
@@ -54,7 +57,11 @@ def form(listing_id=None):
                 flash('Invalid listing action. Please try again.','error')
             else:
                 status='Published' if action=='publish' else 'Draft'
-                JobListing.save(recruiter['recruiter_id'],data,sorted(requested_skill_ids),listing_id,status)
+                try:
+                    JobListing.save(recruiter['recruiter_id'],data,sorted(requested_skill_ids),listing_id,status)
+                except ValueError as error:
+                    flash(str(error),'error')
+                    return redirect(url_for('listing.listings'))
                 flash('Listing published.' if status=='Published' else 'Draft saved.','success')
                 return redirect(url_for('listing.listings'))
     return render_template('listing/form.html',listing=listing,skills=skills,selected=selected,form_values=form_values)
