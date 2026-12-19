@@ -472,7 +472,7 @@ def test_new_resume_is_inserted_so_earlier_applications_keep_theirs(monkeypatch)
         writes.append((sql, params))
         return 88, 1
 
-    monkeypatch.setattr('src.models.student.execute', execute)
+    monkeypatch.setattr('src.repositories.student_repository.execute', execute)
 
     assert Student.add_resume(31, 'cv.pdf', '/uploads/new.pdf') == 88
     # Exactly one write, and it is an INSERT: no existing résumé row is changed or removed.

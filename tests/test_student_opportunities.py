@@ -54,7 +54,7 @@ def test_opportunity_search_combines_filters_and_sort(monkeypatch):
         seen.update(sql=sql, params=params)
         return []
 
-    monkeypatch.setattr('src.models.job_listing.query', query)
+    monkeypatch.setattr('src.repositories.job_listing_repository.query', query)
     JobListing.search({
         'q': 'python', 'type': 'Internship', 'location': 'Cairo',
         'work_mode': 'Remote', 'sort': 'deadline',
@@ -70,14 +70,14 @@ def test_opportunity_search_combines_filters_and_sort(monkeypatch):
 
 def test_invalid_sort_uses_newest_publication_order(monkeypatch):
     seen = {}
-    monkeypatch.setattr('src.models.job_listing.query', lambda sql, params, **kwargs: seen.update(sql=sql) or [])
+    monkeypatch.setattr('src.repositories.job_listing_repository.query', lambda sql, params, **kwargs: seen.update(sql=sql) or [])
     JobListing.search({'sort': 'unexpected'})
     assert 'ORDER BY j.published_at DESC' in seen['sql']
 
 
 def test_oldest_sort_uses_publication_date_ascending(monkeypatch):
     seen = {}
-    monkeypatch.setattr('src.models.job_listing.query', lambda sql, params, **kwargs: seen.update(sql=sql) or [])
+    monkeypatch.setattr('src.repositories.job_listing_repository.query', lambda sql, params, **kwargs: seen.update(sql=sql) or [])
     JobListing.search({'sort': 'oldest'})
     assert 'ORDER BY j.published_at ASC' in seen['sql']
 

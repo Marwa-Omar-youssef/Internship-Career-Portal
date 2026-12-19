@@ -82,7 +82,7 @@ def test_search_shows_only_published_unexpired_listings_and_binds_user_input(mon
         seen.update(sql=sql, params=params)
         return []
 
-    monkeypatch.setattr('src.models.job_listing.query', query)
+    monkeypatch.setattr('src.repositories.job_listing_repository.query', query)
     hostile = "x' OR '1'='1"
     JobListing.search({'q': hostile, 'location': hostile})
 
@@ -94,7 +94,7 @@ def test_search_shows_only_published_unexpired_listings_and_binds_user_input(mon
 
 def test_search_keyword_covers_title_company_and_skills(monkeypatch):
     seen = {}
-    monkeypatch.setattr('src.models.job_listing.query',
+    monkeypatch.setattr('src.repositories.job_listing_repository.query',
                         lambda sql, params, *, all=False: seen.update(sql=sql) or [])
     JobListing.search({'q': 'python'})
     for column in ('j.title LIKE', 'r.company_name LIKE', 'sk.skill_name LIKE'):
@@ -103,7 +103,7 @@ def test_search_keyword_covers_title_company_and_skills(monkeypatch):
 
 def test_deadline_sort_is_ascending(monkeypatch):
     seen = {}
-    monkeypatch.setattr('src.models.job_listing.query',
+    monkeypatch.setattr('src.repositories.job_listing_repository.query',
                         lambda sql, params, *, all=False: seen.update(sql=sql) or [])
     JobListing.search({'sort': 'deadline'})
     assert seen['sql'].endswith('ORDER BY j.deadline ASC')
@@ -346,7 +346,7 @@ def test_withdraw_query_is_scoped_to_the_student(monkeypatch):
             pass
 
     conn = Connection()
-    monkeypatch.setattr('src.models.application.Database.get_connection', staticmethod(lambda: conn))
+    monkeypatch.setattr('src.core.db_singleton.Database.get_connection', staticmethod(lambda: conn))
     with pytest.raises(ValueError):
         Application.withdraw(55, 4)
     sql, params = conn.cursor_obj.statements[0]

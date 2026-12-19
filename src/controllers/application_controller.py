@@ -1,4 +1,3 @@
-from pathlib import Path
 from flask import Blueprint,render_template,request,session,redirect,url_for,flash,abort,current_app
 from src.models.application import Application
 from src.models.student import Student
@@ -37,7 +36,7 @@ def upload_resume():
             original,path=Resume.store(upload,current_app.config['UPLOAD_FOLDER'])
             Student.add_resume(student['student_id'],original,path); flash('Résumé uploaded.','success')
         except Exception:
-            if path: Path(path).unlink(missing_ok=True)
+            Resume.discard(path)
             flash('The résumé could not be saved. Please try again.','error')
     return redirect(url_for('application.mine'))
 @bp.post('/my-applications/<int:application_id>/withdraw')

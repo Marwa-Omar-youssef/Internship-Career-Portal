@@ -1,10 +1,7 @@
-from pathlib import Path
-
 from flask import (Blueprint, abort, current_app, flash, redirect, render_template,
                    request, send_file, session, url_for)
 
 from src.config import BASE_DIR
-from src.core.db_singleton import Database
 from src.models.recruiter import Recruiter
 from src.models.resume import Resume
 from src.models.skill import Skill
@@ -68,19 +65,16 @@ def student_profile():
                 flash(error, 'error')
         else:
             try:
-                with Database.transaction() as cursor:
-                    User.update_profile(session['user_id'], name, email, cursor)
-                    Student.update(
-                        student['student_id'],
-                        {
-                            'university': university,
-                            'major': major,
-                            'graduation_year': graduation_year,
-                            'career_interests': career_interests,
-                        },
-                        sorted(requested_skill_ids),
-                        cursor,
-                    )
+                Student.save_profile(
+                    session['user_id'], name, email, student['student_id'],
+                    {
+                        'university': university,
+                        'major': major,
+                        'graduation_year': graduation_year,
+                        'career_interests': career_interests,
+                    },
+                    sorted(requested_skill_ids),
+                )
             except DuplicateEmailError:
                 flash('That email address is already registered.', 'error')
             else:
@@ -113,31 +107,18 @@ def _store_resume(student_id, upload):
         original, stored_path = Resume.store(upload, current_app.config['UPLOAD_FOLDER'])
         Student.add_resume(student_id, original, stored_path)
     except Exception:
-        if stored_path:
-            Path(stored_path).unlink(missing_ok=True)
+        Resume.discard(stored_path)
         flash('The résumé could not be saved. Please try again.', 'error')
         return False
     return True
 
 
 def _resolve_resume_file(stored_path):
-    """Resolve legacy project-relative and absolute paths within upload storage."""
-    upload_root = Path(current_app.config['UPLOAD_FOLDER']).expanduser()
-    if not upload_root.is_absolute():
-        upload_root = BASE_DIR / upload_root
-    upload_root = upload_root.resolve()
-
-    path = Path(stored_path).expanduser()
-    candidates = [path] if path.is_absolute() else [BASE_DIR / path, upload_root / path]
-    for candidate in candidates:
-        try:
-            resolved = candidate.resolve(strict=True)
-            resolved.relative_to(upload_root)
-        except (OSError, ValueError):
-            continue
-        if resolved.is_file():
-            return resolved
-    abort(404)
+    """The stored résumé file, or 404 if it is missing or outside upload storage."""
+    path = Resume.file_path(stored_path, current_app.config['UPLOAD_FOLDER'], BASE_DIR)
+    if path is None:
+        abort(404)
+    return path
 
 
 @bp.route('/recruiter/profile', methods=['GET', 'POST'])
@@ -167,12 +148,7 @@ def recruiter_profile():
                 flash(error, 'error')
         else:
             try:
-                with Database.transaction() as cursor:
-                    User.update_profile(session['user_id'], name, email, cursor)
-                    if recruiter is None:
-                        Recruiter.create(session['user_id'], data['company_name'], cursor)
-                    else:
-                        Recruiter.update(recruiter['recruiter_id'], data, cursor)
+                Recruiter.save_profile(session['user_id'], name, email, recruiter, data)
             except DuplicateEmailError:
                 flash('That email address is already registered.', 'error')
             else:
