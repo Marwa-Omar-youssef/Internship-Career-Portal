@@ -73,14 +73,14 @@
 <h2>2. Testing &amp; verification summary</h2>
 <h3>2.1 Automated testing process</h3>
 <table>
-  <tr><th>Layer</th><th>Location</th><th>Size</th><th>Result (2026-12-18)</th></tr>
-  <tr><td>Unit &amp; route tests (pytest, Flask test client, database replaced by fakes)</td><td><code>tests/test_*.py</code></td><td>487 tests in 26 files</td><td><span class="ok">484 passed</span>, 3 skipped (the opt-in live tests below)</td></tr>
+  <tr><th>Layer</th><th>Location</th><th>Size</th><th>Result (2026-12-19)</th></tr>
+  <tr><td>Unit &amp; route tests (pytest, Flask test client, database replaced by fakes)</td><td><code>tests/test_*.py</code></td><td>597 tests in 29 files</td><td><span class="ok">594 passed</span>, 3 skipped (the opt-in live tests below)</td></tr>
   <tr><td>Live MySQL tests on an isolated <code>_test</code> database</td><td><code>tests/test_mysql_*.py</code></td><td>3 tests; the FR probe has 113 checks</td><td><span class="ok">3 passed</span>, also on a freshly created database</td></tr>
   <tr><td>End-to-end HTTP journey against the Docker deployment</td><td><code>tests/e2e/http_journey.py</code></td><td>31 + 3 checks</td><td><span class="ok">34/34 passed</span> over HTTPS, including after a full restart</td></tr>
   <tr><td>NFR checks: load, HTTPS, browsers / 360 px</td><td><code>tests/nfr/</code></td><td>3 scripts</td><td>See 2.3</td></tr>
   <tr><td>Continuous integration</td><td><code>.github/workflows/ci.yml</code></td><td>3 jobs on every push and PR</td><td>Runs all of the above automatically except the browser checks</td></tr>
 </table>
-<p>Statement coverage of <code>src/</code> by the unit suite alone is <b>93%</b> (1,110 statements, 78 missed; <code>coverage.py</code>). The least-covered module is the skill-gap controller at 46%; the live FR probe and the end-to-end journey exercise it.</p>
+<p>Statement coverage of <code>src/</code> by the unit suite alone is <b>93%</b> (1,364 statements, 95 missed; <code>coverage.py</code>). The least-covered module is the skill-gap controller at 46%; the live FR probe and the end-to-end journey exercise it.</p>
 <p>Each functional requirement is tested at three levels:</p>
 <ul>
   <li>unit tests of its model and route;</li>

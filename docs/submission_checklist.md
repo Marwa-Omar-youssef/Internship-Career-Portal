@@ -22,7 +22,7 @@ The script uses `git archive`, so only committed files are included. `.env`, `.v
 | Complete source code, MVC | `src/` (controllers, models, templates, static, core) | Yes |
 | Containerization | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `deployment/docker/mysql-init/`, HTTPS: `docker-compose.tls.yml`, `deployment/tls/Caddyfile` | Yes |
 | CI/CD in `.github/workflows/` | `.github/workflows/ci.yml` | Yes. It must pass on GitHub before the merge |
-| At least 12 unit test scripts and fixtures | `tests/` (26 unit test files, 487 tests, `conftest.py`), plus `tests/e2e/` and `tests/nfr/` | Yes |
+| At least 12 unit test scripts and fixtures | `tests/` (29 unit test files, 597 tests, `conftest.py`), plus `tests/e2e/` and `tests/nfr/` | Yes |
 | Schemas, seed data, configuration templates | `deployment/db/schema.sql`, `deployment/db/seed.sql`, `.env.example` | Yes |
 | FinalReport.pdf (about 5–8 pages): testing and NFR verification, user documentation, technical documentation | `FinalReport.pdf` (source `docs/final_report/FinalReport.html`) | **Draft, 8 pages.** The team must complete the yellow boxes (see `docs/submission_progress.md`) |
 | SRS and Design Document | `docs/CSAI203_SRS_Team_202401652.pdf`, `docs/CSAI203_Design_Team_202401652.pdf` | See the open items below |

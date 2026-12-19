@@ -5,7 +5,7 @@ The project has five layers of tests. Every layer runs in CI
 
 | Layer | Where | Needs | What it proves |
 |---|---|---|---|
-| Unit and route tests | `tests/test_*.py` (483 tests, 24 files) | Python only | Models, business rules, controllers, templates, access control, CSRF, MVC structure |
+| Unit and route tests | `tests/test_*.py` (597 tests, 29 files) | Python only | Models, business rules, controllers, templates, access control, CSRF, MVC structure |
 | Live MySQL tests | `tests/test_mysql_fr_audit.py`, `tests/test_mysql_integration.py` | MySQL test database | All 20 FRs against real SQL (113 probe checks); full recruitment journey; résumé access |
 | End-to-end HTTP journey | `tests/e2e/http_journey.py` | Running deployment with demo data | 31 checks across both roles over real HTTP(S), plus persistence after a restart |
 | NFR checks | `tests/nfr/` | Running deployment | NFR-01 load, NFR-02 HTTPS, NFR-05 browsers and 360 px (see `docs/nfr/README.md`) |
@@ -17,7 +17,7 @@ The project has five layers of tests. Every layer runs in CI
 APP_ENV=development pytest -q
 ```
 
-Result on 2026-12-18: **480 passed, 3 skipped**.
+Result on 2026-12-19: **594 passed, 3 skipped** (statement coverage of `src/` 93%).
 
 - The three skipped tests are the opt-in live MySQL tests below. They are skipped, not passed, unless `ICP_MYSQL_INTEGRATION=1` is set.
 - These tests replace the database with fakes and use Flask's test client, so they run anywhere in about 5 seconds.
