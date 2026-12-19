@@ -7,7 +7,7 @@ from werkzeug.utils import secure_filename
 from pypdf import PdfReader
 
 from src.config import BASE_DIR
-from src.core.db_singleton import Database, query
+from src.core.db_singleton import Database
 from src.models.recruiter import Recruiter
 from src.models.resume import Resume
 from src.models.skill import Skill
@@ -214,12 +214,7 @@ def download_resume(resume_id):
         recruiter = Recruiter.by_user(session['user_id'])
         if not recruiter:
             abort(404)
-        resume = query(
-            "SELECT r.* FROM resumes r JOIN applications a USING(resume_id) "
-            "JOIN job_listings j USING(listing_id) "
-            "WHERE r.resume_id=%s AND j.recruiter_id=%s",
-            (resume_id, recruiter['recruiter_id']), one=True,
-        )
+        resume = Resume.for_recruiter(resume_id, recruiter['recruiter_id'])
         if not resume:
             abort(404)
     resume_path = _resolve_resume_file(resume['file_path'])
