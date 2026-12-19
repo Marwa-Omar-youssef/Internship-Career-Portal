@@ -73,7 +73,7 @@
   <div style="margin-top:6mm;font-size:10pt">Repository: github.com/Marwa-Omar-youssef/Internship-Career-Portal</div>
 </div>
 
-<div class="team"><b>TEAM TO WRITE — before submission:</b> every member must be able to explain every item below in the lab discussion. Read this report, reword anything that does not match your own understanding, add the CI screenshot in Section 5, and fill in the merged <code>main</code> commit in Section 6. Then delete this note and rebuild the PDF with <code>sh docs/bonus/report/build_report.sh --final</code>.</div>
+
 
 <h2>1. Claimed bonus checklist</h2>
 <table>
@@ -144,7 +144,7 @@
 </table>
 <p>Earlier runs, from their job logs: run 50402667202 (<code>bonus/test-coverage</code>, <code>ec3cc8d</code>): 92.41% and 95.47%; run 50403295386 (<code>bonus/req-evolution</code>, <code>cd9e39f</code>): 91.82% and 95.85%. All jobs of both runs passed.</p>
 <p><b>Layer threshold and individual files.</b> The course requires at least 80% coverage across the controllers and repositories. That threshold is met in both jobs, and each layer also passes it on its own. A few individual files are below 80%, which the requirement allows because it applies to the layers as a whole. In the unit job they are <code>skill_gap_controller.py</code> (58%), <code>recruiter_repository.py</code> (72%), <code>student_repository.py</code> (74%) and <code>user_repository.py</code> (75%). In the live MySQL job, which also exercises those routes against the database, only <code>recruiter_repository.py</code> (78%) and <code>user_repository.py</code> (77%) remain below 80%.</p>
-<div class="shotbox"><div><b>TEAM TO ADD — after the merge (pending, not available yet):</b> screenshot of the GitHub Actions job summary with the <code>pytest-cov</code> table for controllers and repositories, taken from the CI run on the merged <code>main</code> commit<br>(Actions → that run → "Unit and route tests" → Summary). Save it as <code>docs/bonus/report/ci_coverage.png</code> and run <code>sh docs/bonus/report/build_report.sh</code>; update the figures above from the same run.</div></div>
+<figure class="shot"><img src="ci_coverage.png" style="width:100%;border:1px solid #999"><figcaption>GitHub Actions run #36 on <code>main</code> at <code>cea446b</code> (all bonus pull requests merged): the three jobs passed. The job summary table is shown on GitHub only to signed-in users, so the figures below are taken from the log of the job "Unit and route tests" (saved in <code>docs/bonus/report/ci_coverage_log.txt</code>).</figcaption></figure><table><tr><th>CI job "Unit and route tests" on main cea446b</th><th>Result</th></tr><tr><td>Tests</td><td>651 passed, 5 skipped (the opt-in live MySQL tests, which pass in the separate "Live MySQL tests" job)</td></tr><tr><td><code>pytest-cov</code>, <code>src/controllers</code> + <code>src/repositories</code></td><td>795 statements, 65 missed: <b>91.82%</b></td></tr><tr><td>Gate <code>--cov-fail-under=80</code></td><td>"Required test coverage of 80% reached."</td></tr></table>
 
 <h2>6. GitHub workflow and branch retention</h2>
 <p>All bonus work is on the six <code>bonus/*</code> branches listed in Section 1, separate from the Phase 5 baseline on <code>phase5/integration</code>. Each branch has a descriptive pull request into <code>main</code>.</p>
@@ -152,15 +152,15 @@
 <p><b>Planned, not done yet:</b> after the team approves, the pull requests will be merged into <code>main</code> one at a time in the order below. Each bonus branch contains the one before it, so each merge adds only its own item. No bonus or work branch will be deleted after merging. The final coverage figures, the screenshot in Section 5 and the Bonus ZIP will come from the CI run on the resulting <code>main</code> commit.</p>
 <table>
 <tr><th>Merge order</th><th>Pull request</th><th>Branch</th><th>Item</th><th>Status on 19 December 2026</th></tr>
-<tr><td>1</td><td>#6 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/6)</td><td><code>phase5/integration</code></td><td>Phase 5 baseline (base of the bonus branches)</td><td>Open, not merged</td></tr>
-<tr><td>2</td><td>#7 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/7)</td><td><code>bonus/app-factory</code></td><td>1B</td><td>Open, not merged</td></tr>
-<tr><td>3</td><td>#8 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/8)</td><td><code>bonus/repository-pattern</code></td><td>1C</td><td>Open, not merged</td></tr>
-<tr><td>4</td><td>#9 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/9)</td><td><code>bonus/design-patterns</code></td><td>1D</td><td>Open, not merged</td></tr>
-<tr><td>5</td><td>#10 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/10)</td><td><code>bonus/blueprints</code></td><td>1A</td><td>Open, not merged</td></tr>
-<tr><td>6</td><td>#11 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/11)</td><td><code>bonus/test-coverage</code></td><td>3</td><td>Open, not merged</td></tr>
-<tr><td>7</td><td>#12 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/12)</td><td><code>bonus/req-evolution</code></td><td>2</td><td>Open, not merged</td></tr>
+<tr><td>1</td><td>#6 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/6)</td><td><code>phase5/integration</code></td><td>Phase 5 baseline (base of the bonus branches)</td><td>Merged, 19 Dec 2026</td></tr>
+<tr><td>2</td><td>#7 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/7)</td><td><code>bonus/app-factory</code></td><td>1B</td><td>Merged, 19 Dec 2026</td></tr>
+<tr><td>3</td><td>#8 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/8)</td><td><code>bonus/repository-pattern</code></td><td>1C</td><td>Merged, 19 Dec 2026</td></tr>
+<tr><td>4</td><td>#9 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/9)</td><td><code>bonus/design-patterns</code></td><td>1D</td><td>Merged, 19 Dec 2026</td></tr>
+<tr><td>5</td><td>#10 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/10)</td><td><code>bonus/blueprints</code></td><td>1A</td><td>Merged, 19 Dec 2026</td></tr>
+<tr><td>6</td><td>#11 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/11)</td><td><code>bonus/test-coverage</code></td><td>3</td><td>Merged, 19 Dec 2026</td></tr>
+<tr><td>7</td><td>#12 (https://github.com/Marwa-Omar-youssef/Internship-Career-Portal/pull/12)</td><td><code>bonus/req-evolution</code></td><td>2</td><td>Merged, 19 Dec 2026</td></tr>
 </table>
-<div class="team"><b>TEAM TO WRITE — after the merge (pending):</b> change each Status to "Merged" with its date, and give the commit of <code>main</code> that the Bonus ZIP was built from (<code>scripts/make_bonus_zip.sh</code> prints it). Do not fill this in before the pull requests are actually merged.</div>
+<p>All seven pull requests were merged into <code>main</code> on 19 December 2026 (#8 before #6; #7 recorded with a merge commit because its Bonus 1B commit was already in <code>main</code>). CI on the merged <code>main</code> (<code>cea446b</code>, run #36) passed all three jobs. The Bonus ZIP is built by <code>scripts/make_bonus_zip.sh</code> from <code>main</code> at the commit that adds this final report.</p>
 
 </body>
 </html>

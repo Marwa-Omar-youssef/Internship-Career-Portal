@@ -1,0 +1,32 @@
+# GitHub Actions run 50531457570 (CI #36) on main cea446b, job "Unit and route tests" (id 155918685214).
+# Excerpt of the job log downloaded from the GitHub API on 2026-12-19; lines unchanged apart from the timestamps.
+Name                                             Stmts   Miss  Cover   Missing
+src/controllers/__init__.py                         18      0   100%
+src/controllers/applicant_controller.py             52      0   100%
+src/controllers/application_controller.py           44      0   100%
+src/controllers/auth_controller.py                  31      0   100%
+src/controllers/interview_controller.py             28      0   100%
+src/controllers/listing_controller.py               80     11    86%   30, 33, 37, 40-42, 57, 64-66, 83
+src/controllers/notification_controller.py          14      0   100%
+src/controllers/opportunity_controller.py           35      1    97%   30
+src/controllers/profile_controller.py              135      3    98%   128-130
+src/controllers/recruiter_controller.py             12      0   100%
+src/controllers/skill_gap_controller.py             12      5    58%   8-12
+src/controllers/student_controller.py               10      0   100%
+src/repositories/__init__.py                         0      0   100%
+src/repositories/application_repository.py          51      2    96%   7, 11
+src/repositories/base.py                             5      0   100%
+src/repositories/errors.py                           1      0   100%
+src/repositories/evaluation_note_repository.py       8      0   100%
+src/repositories/favorite_repository.py             14      1    93%   8
+src/repositories/interview_repository.py             8      1    88%   7
+src/repositories/job_listing_repository.py          70     11    84%   23, 27, 31, 35, 45-51
+src/repositories/notification_repository.py         20      2    90%   7, 30
+src/repositories/recruiter_repository.py            18      5    72%   7, 12, 25-27
+src/repositories/resume_repository.py               40      1    98%   14
+src/repositories/skill_repository.py                 5      1    80%   7
+src/repositories/student_repository.py              27      7    74%   7, 11, 16-18, 34, 38
+src/repositories/user_repository.py                 57     14    75%   17-29, 37, 81-82
+TOTAL                                              795     65    92%
+Required test coverage of 80% reached. Total coverage: 91.82%
+651 passed, 5 skipped in 20.44s
