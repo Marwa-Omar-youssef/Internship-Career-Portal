@@ -4,8 +4,10 @@ from uuid import uuid4
 from flask import (Blueprint, abort, current_app, flash, redirect, render_template,
                    request, send_file, session, url_for)
 from werkzeug.utils import secure_filename
+from pypdf import PdfReader
 
-from src.core.db_singleton import Database, query
+from src.config import BASE_DIR
+from src.core.db_singleton import Database
 from src.models.recruiter import Recruiter
 from src.models.resume import Resume
 from src.models.skill import Skill
@@ -112,8 +114,15 @@ def _save_resume_upload(student_id):
     if size == 0:
         flash('Résumé file is empty.', 'error')
         return
-    if upload.stream.read(5) != b'%PDF-':
-        flash('The uploaded file is not a valid PDF.', 'error')
+    upload.stream.seek(0)
+    try:
+        pdf = PdfReader(upload.stream, strict=True)
+        if pdf.is_encrypted or not pdf.pages:
+            raise ValueError('PDF is encrypted or has no pages.')
+        if pdf.trailer['/Root'].get('/Type') != '/Catalog':
+            raise ValueError('PDF catalog is missing.')
+    except Exception:
+        flash('The uploaded file is not a valid, readable PDF.', 'error')
         return
 
     upload.stream.seek(0)
@@ -121,17 +130,42 @@ def _save_resume_upload(student_id):
     directory.mkdir(parents=True, exist_ok=True)
     original = secure_filename(upload.filename) or 'resume.pdf'
     stored_path = directory / f'{uuid4().hex}.pdf'
-    upload.save(stored_path)
-    Student.add_resume(student_id, original, str(stored_path))
+    try:
+        upload.save(stored_path)
+        Student.add_resume(student_id, original, str(stored_path))
+    except Exception:
+        stored_path.unlink(missing_ok=True)
+        flash('The résumé could not be saved. Please try again.', 'error')
+
+
+def _resolve_resume_file(stored_path):
+    """Resolve legacy project-relative and absolute paths within upload storage."""
+    upload_root = Path(current_app.config['UPLOAD_FOLDER']).expanduser()
+    if not upload_root.is_absolute():
+        upload_root = BASE_DIR / upload_root
+    upload_root = upload_root.resolve()
+
+    path = Path(stored_path).expanduser()
+    candidates = [path] if path.is_absolute() else [BASE_DIR / path, upload_root / path]
+    for candidate in candidates:
+        try:
+            resolved = candidate.resolve(strict=True)
+            resolved.relative_to(upload_root)
+        except (OSError, ValueError):
+            continue
+        if resolved.is_file():
+            return resolved
+    abort(404)
 
 
 @bp.route('/recruiter/profile', methods=['GET', 'POST'])
 def recruiter_profile():
     user = User.get_by_id(session['user_id'])
+    if not user:
+        session.clear()
+        flash('Your session is no longer valid. Please log in again.', 'error')
+        return redirect(url_for('auth.login'))
     recruiter = Recruiter.by_user(session['user_id'])
-    if recruiter is None:
-        Recruiter.create(session['user_id'], user['name'])
-        recruiter = Recruiter.by_user(session['user_id'])
 
     if request.method == 'POST':
         name, email, errors = _personal_profile_fields()
@@ -153,7 +187,10 @@ def recruiter_profile():
             try:
                 with Database.transaction() as cursor:
                     User.update_profile(session['user_id'], name, email, cursor)
-                    Recruiter.update(recruiter['recruiter_id'], data, cursor)
+                    if recruiter is None:
+                        Recruiter.create(session['user_id'], data['company_name'], cursor)
+                    else:
+                        Recruiter.update(recruiter['recruiter_id'], data, cursor)
             except DuplicateEmailError:
                 flash('That email address is already registered.', 'error')
             else:
@@ -168,18 +205,22 @@ def recruiter_profile():
 def download_resume(resume_id):
     if session.get('role') == 'Student':
         student = Student.by_user(session['user_id'])
+        if not student:
+            abort(404)
         resume = Resume.by_id(resume_id)
         if not resume or resume['student_id'] != student['student_id']:
             abort(404)
     else:
         recruiter = Recruiter.by_user(session['user_id'])
-        resume = query(
-            "SELECT r.* FROM resumes r JOIN applications a USING(resume_id) "
-            "JOIN job_listings j USING(listing_id) "
-            "WHERE r.resume_id=%s AND j.recruiter_id=%s",
-            (resume_id, recruiter['recruiter_id']), one=True,
-        )
+        if not recruiter:
+            abort(404)
+        resume = Resume.for_recruiter(resume_id, recruiter['recruiter_id'])
         if not resume:
             abort(404)
-    return send_file(resume['file_path'], as_attachment=True,
-                     download_name=resume['file_name'])
+    resume_path = _resolve_resume_file(resume['file_path'])
+    return send_file(
+        resume_path,
+        mimetype='application/pdf',
+        as_attachment=False,
+        download_name=resume['file_name'],
+    )

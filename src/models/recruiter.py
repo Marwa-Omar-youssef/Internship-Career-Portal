@@ -3,7 +3,17 @@ class Recruiter:
     @staticmethod
     def by_user(user_id): return query("SELECT * FROM recruiters WHERE user_id=%s", (user_id,), one=True)
     @staticmethod
-    def create(user_id, company): return execute("INSERT INTO recruiters (user_id,company_name) VALUES (%s,%s)",(user_id,company))[0]
+    def create(user_id, company, cursor=None):
+        if cursor is None:
+            return execute(
+                "INSERT INTO recruiters (user_id,company_name) VALUES (%s,%s)",
+                (user_id,company),
+            )[0]
+        cursor.execute(
+            "INSERT INTO recruiters (user_id,company_name) VALUES (%s,%s)",
+            (user_id,company),
+        )
+        return cursor.lastrowid
     @staticmethod
     def update(recruiter_id, data, cursor=None):
         if cursor is None:

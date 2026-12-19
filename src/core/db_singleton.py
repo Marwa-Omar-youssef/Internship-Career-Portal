@@ -1,30 +1,49 @@
 """Small MySQL connection pool shared by model classes."""
 from contextlib import contextmanager
+from hashlib import sha256
+from threading import RLock
 
 import mysql.connector
 from mysql.connector import pooling
+from flask import current_app, has_app_context
 from src.config import Config
 
 
 class Database:
-    _pool = None
+    _pools = {}
+    _pool_lock = RLock()
+
+    @classmethod
+    def _settings(cls):
+        """Use the active Flask app's database settings inside requests."""
+        settings = current_app.config if has_app_context() else vars(Config)
+        return {
+            'host': settings.get('DB_HOST', Config.DB_HOST),
+            'port': settings.get('DB_PORT', Config.DB_PORT),
+            'user': settings.get('DB_USER', Config.DB_USER),
+            'password': settings.get('DB_PASSWORD', Config.DB_PASSWORD),
+            'database': settings.get('DB_NAME', Config.DB_NAME),
+            'charset': 'utf8mb4',
+            'collation': 'utf8mb4_unicode_ci',
+        }
 
     @classmethod
     def initialize(cls):
-        if cls._pool is None:
-            cls._pool = pooling.MySQLConnectionPool(
-                pool_name="internship_pool", pool_size=5,
-                host=Config.DB_HOST, port=Config.DB_PORT,
-                user=Config.DB_USER, password=Config.DB_PASSWORD,
-                database=Config.DB_NAME, charset="utf8mb4",
-                collation="utf8mb4_unicode_ci",
-            )
+        settings = cls._settings()
+        # Key pools by the full connection target so a stale pool from another
+        # app configuration cannot send this request to a different database.
+        key = tuple(settings.values())
+        with cls._pool_lock:
+            if key not in cls._pools:
+                pool_suffix = sha256(repr(key).encode('utf-8')).hexdigest()[:12]
+                cls._pools[key] = pooling.MySQLConnectionPool(
+                    pool_name=f"icp_{pool_suffix}", pool_size=5, **settings,
+                )
+            return cls._pools[key]
 
     @classmethod
     def get_connection(cls):
-        if cls._pool is None:
-            cls.initialize()
-        return cls._pool.get_connection()
+        return cls.initialize().get_connection()
 
     @classmethod
     @contextmanager

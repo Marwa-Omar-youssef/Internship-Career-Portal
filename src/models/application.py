@@ -1,6 +1,7 @@
 from datetime import date, datetime  # ADDED
 from src.core.db_singleton import query, execute, Database
 from src.core.business_rules import APPLICATION_TRANSITIONS as TRANSITIONS, REVIEW_GROUPS, can_student_withdraw
+from mysql.connector.errors import IntegrityError
 class Application:
     @staticmethod
     def for_student(student_id):
@@ -28,6 +29,11 @@ class Application:
             cur.execute("INSERT INTO applications (student_id,listing_id,resume_id) VALUES (%s,%s,%s)",(student_id,listing_id,resume_id)); app_id=cur.lastrowid
             cur.execute("INSERT INTO notifications (user_id,message) SELECT user_id,%s FROM recruiters WHERE recruiter_id=%s",(f'New application received for listing #{listing_id}.',recruiter_id))
             conn.commit(); return app_id
+        except IntegrityError as error:
+            conn.rollback()
+            if getattr(error, 'errno', None) == 1062:
+                raise ValueError('You have already applied to this opportunity.') from error
+            raise
         except Exception: conn.rollback(); raise
         finally: cur.close(); conn.close()
     @staticmethod
@@ -40,6 +46,10 @@ class Application:
         sql+=" ORDER BY a.submitted_at DESC"; return query(sql,tuple(args),all=True)
     @staticmethod
     def update_status(application_id,recruiter_id,new_status):
+        # Interview Scheduled is reached only by the interview workflow (FR-13),
+        # which writes the interview record and status in the same transaction.
+        if new_status == 'Interview Scheduled':
+            raise ValueError('Schedule an interview to move this application to Interview Scheduled.')
         conn=Database.get_connection(); cur=conn.cursor()
         try:
             cur.execute("SELECT a.status,a.student_id,j.title FROM applications a JOIN job_listings j USING(listing_id) WHERE a.application_id=%s AND j.recruiter_id=%s FOR UPDATE",(application_id,recruiter_id)); row=cur.fetchone()

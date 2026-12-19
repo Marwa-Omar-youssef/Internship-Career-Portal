@@ -25,6 +25,8 @@ def register():
 @bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
+        # A failed login must not leave an older account authenticated.
+        session.clear()
         user = User.authenticate(request.form.get('email', ''), request.form.get('password', ''))
         if user is None:
             flash('Email or password is incorrect.', 'error')
