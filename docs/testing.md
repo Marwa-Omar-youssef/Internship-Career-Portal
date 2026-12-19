@@ -78,3 +78,17 @@ The database-only restart was checked by hand: after `docker restart icp-db-1`, 
 ## 4. Manual checks
 
 Before a release, a team member should also click through the main pages in a browser. The scripted browser checks (NFR-05) cover rendering and layout, but not judgment about the wording or flow. The usability protocol (NFR-03) covers first-time users.
+
+## 5. CI evidence
+
+Screenshots of GitHub Actions run #36 ("CI", workflow `.github/workflows/ci.yml`), triggered by the push of commit `cea446b` to `main` (the merge of PR #14, `marwa_phase5`). They are stored unchanged in `docs/ci/evidence/`.
+
+![CI run #36: status Success, three jobs passed, unit and route test coverage](ci/evidence/ci_run36_main_cea446b_summary.png)
+
+*`ci_run36_main_cea446b_summary.png`:* the run finished with status **Success**. All three jobs passed: "Unit and route tests" (36 s), "Live MySQL tests (isolated test database)" (1 m 14 s) and "Build and verify Docker deployment (HTTPS proxy)" (1 m 27 s). The job summary of "Unit and route tests" shows the `pytest-cov` table for `src/controllers` and `src/repositories`: 795 statements, 65 missed, **92%**. The coverage of the Live MySQL job (96%) is shown in the next screenshot.
+
+![CI run #36: Live MySQL job coverage and annotations](ci/evidence/ci_run36_main_cea446b_mysql_coverage.png)
+
+*`ci_run36_main_cea446b_mysql_coverage.png`:* the end of the unit-test table (TOTAL 92%), then the job summary of "Live MySQL tests (isolated test database)". That job runs the full suite against a live MySQL test database; its `pytest-cov` table for the same modules shows 795 statements, 33 missed, **96%**. The three annotations are warnings, one per job, that GitHub runs `actions/checkout@v4` and `actions/setup-python@v5` on Node.js 24 because Node.js 20 is deprecated. They are not failures: every job passed.
+
+The coverage figures cover controllers and repositories only, not all of `src/`. The screenshots show the state of commit `cea446b`; later commits on `main` are checked by their own CI runs.
