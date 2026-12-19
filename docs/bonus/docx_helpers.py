@@ -51,6 +51,36 @@ def shade(el, fill=HIGHLIGHT):
     return el
 
 
+def replace_in_run(paragraph, old, new, highlight=True):
+    """Replace text inside one run of an existing paragraph, keeping the run's format.
+
+    With highlight, only the replaced words get the v2.0 background, so a corrected
+    sentence of the original document shows exactly what changed."""
+    for r in paragraph.runs:
+        if old in r.text:
+            before, after = r.text.split(old, 1)
+            r_el = r._r
+            parts = [(before, False), (new, highlight), (after, False)]
+            for text, marked in parts:
+                if not text:
+                    continue
+                piece = copy.deepcopy(r_el)
+                for t in piece.findall(qn('w:t')):
+                    piece.remove(t)
+                t = OxmlElement('w:t'); t.set(qn('xml:space'), 'preserve'); t.text = text
+                piece.append(t)
+                if marked:
+                    rpr = piece.find(qn('w:rPr'))
+                    if rpr is None:
+                        rpr = OxmlElement('w:rPr'); piece.insert(0, rpr)
+                    shd = OxmlElement('w:shd'); shd.set(qn('w:val'), 'clear'); shd.set(qn('w:color'), 'auto'); shd.set(qn('w:fill'), HIGHLIGHT)
+                    rpr.append(shd)
+                r_el.addprevious(piece)
+            r_el.getparent().remove(r_el)
+            return
+    raise SystemExit(f'text not found in one run: {old!r} in {paragraph.text[:60]!r}')
+
+
 def insert_after(anchor_el, elements):
     for el in elements:
         anchor_el.addnext(el); anchor_el = el

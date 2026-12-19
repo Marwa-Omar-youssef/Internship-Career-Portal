@@ -18,7 +18,7 @@ from docx.oxml.ns import qn
 from docx.shared import Inches
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from docx_helpers import clone, insert_after, keep_full_resolution_pictures, shade  # noqa: E402
+from docx_helpers import clone, insert_after, keep_full_resolution_pictures, replace_in_run, shade  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 DIAGRAMS = HERE.parent / 'diagrams'
@@ -60,6 +60,10 @@ team_p = find('Team Number:')
 team_p._p.getparent().replace(team_p._p, clone(team_p, 'Team Number: 05'))
 date_p = find('30 October 2026')
 date_p._p.getparent().replace(date_p._p, clone(date_p, 'Version 2.0: 19 December 2026 (Version 1.0: 30 October 2026)'))
+email_p = find('[s-marwa.youssef@zewailcity.edu.eg]')          # editorial: no brackets around the address
+for r in email_p.runs:
+    if r.text in ('[', ']'):
+        r.text = ''
 
 # ------------------------------------------------------------------ revision history (after the TOC entries)
 last_toc = find('4.2 Appendix B: Glossary', style='Normal')
@@ -72,7 +76,9 @@ for tr in rows[2:]:
 table = docx.table.Table(rev_tbl, d._body)
 REV = [('Version', 'Date', 'Changes'),
        ('1.0', '30 October 2026', 'Phase 2 baseline: FR-01 to FR-20, UC-01 to UC-12.'),
-       ('2.0', '19 December 2026', 'Added FR-21 to FR-25, Figures 5 and 6, UC-13 to UC-17 and new data constraints (highlighted in yellow).')]
+       ('2.0', '19 December 2026', 'Added FR-21 to FR-25, Figures 5 and 6, UC-13 to UC-17 and new data constraints; '
+        'updated Sections 1.1, 1.5 and 2.2 (all highlighted in yellow). Editorial: Section 2.7 grammar, Figure 1 caption, '
+        'cover e-mail format.')]
 table.rows[0]._tr  # header row is kept as a template
 data_tpl = copy.deepcopy(rows[1])
 rev_tbl.remove(rows[1])
@@ -90,6 +96,31 @@ insert_after(last_toc._p, [rev_heading, rev_tbl])
 
 # ------------------------------------------------------------------ 1.1 purpose / 2.2 functions
 purpose = find('This Software Requirements Specification (SRS) describes')
+replace_in_run(purpose, 'Portal (ICP), version 1.0, shall do', 'Portal (ICP), version 2.0, shall do')
+overview = find('Section 2 gives the overall description of the product')
+replace_in_run(overview, 'twenty functional requirements,',
+               'twenty-five functional requirements (FR-01 to FR-25, of which FR-21 to FR-25 were added in version 2.0),')
+replace_in_run(find('A brief user guide explain'), 'user guide explain the', 'user guide explains the', highlight=False)
+figure1 = find('Figure 1: User Acco')
+replace_in_run(figure1, 'Figure 1: User Acco', 'Figure 1: User Accounts', highlight=False)
+uc_desc_heading = next(p for p in d.paragraphs if p.text.strip() == '3.2.2 Use Case Descriptions' and p.style.name != 'Normal')
+def add_paragraph_flag(paragraph, tag, after=(qn('w:pStyle'),)):
+    """Add an on/off paragraph property (keepNext, pageBreakBefore) in schema order."""
+    ppr = paragraph._p.get_or_add_pPr()
+    if ppr.find(qn(tag)) is not None:
+        return
+    leading = [c for c in ppr if c.tag in after]
+    (leading[-1].addnext if leading else lambda el: ppr.insert(0, el))(OxmlElement(tag))
+
+
+# It was stranded at the foot of a page.
+add_paragraph_flag(uc_desc_heading, 'w:pageBreakBefore', after=(qn('w:pStyle'), qn('w:keepNext'), qn('w:keepLines')))
+# The captions of Figures 1 to 3 sat at the foot of a page with their diagram on the next one (as in v1.0):
+# keep each caption with its diagram.
+for number in (1, 2, 3):
+    add_paragraph_flag(find(f'Figure {number}:'), 'w:keepNext')
+for heading in ('3.2 Use Case Model', '3.2.1 Use Case Diagrams'):   # and the headings above Figure 1 with it
+    add_paragraph_flag(next(p for p in d.paragraphs if p.text.strip() == heading and p.style.name != 'Normal'), 'w:keepNext')
 insert_after(purpose._p, [shade(clone(purpose, 'Version 2.0 of this SRS simulates post-release evolution of the portal: it adds five '
     'functional requirements (FR-21 to FR-25), bringing the total to 25, together with two additional use case diagrams '
     '(Figures 5 and 6) and their IEEE use case descriptions (UC-13 to UC-17). The new requirements extend existing '
@@ -250,6 +281,16 @@ for el in trailing[:-1]:
     body.remove(el)
 if trailing and trailing[-1].find(qn('w:pPr')) is not None:
     trailing[-1].remove(trailing[-1].find(qn('w:pPr')))
+if trailing:
+    # Word needs a paragraph after the final (glossary) table; make it about 1 pt high so it
+    # does not spill onto a blank last page when the table fills page 28.
+    from docx.shared import Pt
+    last = docx.text.paragraph.Paragraph(trailing[-1], d._body)
+    last.paragraph_format.space_before = Pt(0)
+    last.paragraph_format.space_after = Pt(0)
+    last.paragraph_format.line_spacing = Pt(1)
+    mark = OxmlElement('w:rPr'); size = OxmlElement('w:sz'); size.set(qn('w:val'), '2'); mark.append(size)
+    last._p.get_or_add_pPr().append(mark)
 
 # ------------------------------------------------------------------ TOC page numbers (second pass)
 if TOC_PAGES:
