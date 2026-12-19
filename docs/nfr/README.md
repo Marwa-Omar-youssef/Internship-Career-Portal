@@ -10,7 +10,7 @@ produced by actually running the listed command; nothing is estimated.
 | NFR-02 Security | Salted one-way password hashing; role-based authorization; HTTPS between browser and server | Unit/security tests, HTTPS check `tests/nfr/nfr02_https_check.py`, HTTP journey | 10/10 HTTPS checks; 95 security tests; journey role checks pass | **Verified** |
 | NFR-03 Usability | ≥ 4 of 5 first-time students search and apply unaided; ≥ 4 of 5 first-time recruiters create and publish a listing unaided | Moderated usability test, `nfr03_usability_protocol.md` | Protocol and results sheet ready; **no sessions run yet**. Automated walk-through (developer testing, not participants): both tasks completable | **Blocked: human participants required** |
 | NFR-04 Data integrity | No duplicate applications or favorites; invalid status transitions rejected; résumé references preserved | Live MySQL probe (113 checks), unit tests, schema constraints | All pass | **Verified** |
-| NFR-05 Compatibility | Latest Chrome, Firefox, Edge and Safari; no horizontal overflow at ≥ 360 px on main pages | Browser automation, `tests/nfr/nfr05_browser_check.py`, `nfr05_safari_check.py` | Chrome 159 and Firefox 162: 44/44 page checks pass at 360 px and 1280 px. **Safari and Edge not yet run** | **Partly verified: Safari and Edge need a person (see below)** |
+| NFR-05 Compatibility | Latest Chrome, Firefox, Edge and Safari; no horizontal overflow at ≥ 360 px on main pages | Browser automation, `tests/nfr/nfr05_browser_check.py`, `nfr05_safari_check.py` | 19 Dec 2026: Chrome 159, Firefox 162 and Safari 26.0.1 each 22/22 page checks at 360 px and 1280 px. **Edge not run (not installed)** | **Partly verified: Edge needs a person (see below)** |
 | NFR-06 Maintainability | MVC: presentation, application logic and data access separated | Architecture tests, `tests/test_architecture.py` | 154 checks pass; controllers never use the database, all SQL is in `src/repositories/` | **Verified** |
 
 All runs on 2026-12-18 used the Docker deployment with the HTTPS proxy
@@ -128,25 +128,38 @@ This shows that the tasks can be done, not that first-time users can do them una
 
 ## NFR-05 Compatibility
 
-**Command:**
-`python tests/nfr/nfr05_browser_check.py --base https://localhost:8443 --out docs/nfr/evidence/nfr05 --browsers chrome,firefox`
+**Commands** (stack with demo data, `ICP_LOAD_DEMO_DATA=true`):
+
+1. `python tests/e2e/http_journey.py --base https://localhost:8443 --cafile caddy-root.crt`.
+   The demo data contains no application, and the recruiter's review page only exists once a student has applied. The journey applies through the real forms. Without this step, both scripts stop at the recruiter board ("no link starting with /recruiter/applications/").
+2. `python tests/nfr/nfr05_browser_check.py --base https://localhost:8443 --out docs/nfr/evidence/nfr05 --browsers chrome,firefox,msedge`
+3. Safari, on the plain-HTTP stack (Safari does not trust Caddy's private CA):
+   `python3 tests/nfr/nfr05_safari_check.py --base http://localhost:8000 --out docs/nfr/evidence/nfr05`
 
 For each browser, a student and a recruiter log in through the real form. Then:
 
 - 18 main pages are opened at 360 × 800 and 4 of them again at 1280 × 800;
 - each must answer 200, show its heading, raise no JavaScript error and be no wider than the viewport.
 
-**Result** (`evidence/nfr05/nfr05_results.json`, 44 screenshots):
+**Result of 19 December 2026** on commit `4eb1a6b` (application code as on `main` `a57a558`). Files: `evidence/nfr05/nfr05_results.json`, `nfr05_safari_results.json` and 66 screenshots.
 
 | Browser | Version | Engine source | Page checks | Status |
 |---|---|---|---|---|
-| Google Chrome | 159.0.8154.112 | installed app | 22/22 | Verified |
-| Firefox | 162.0.1 | Playwright build of Firefox | 22/22 | Verified (engine build, not the Mozilla-signed app) |
-| Apple Safari | 26.0.1 | installed app | not run | **Needs a person:** Safari > Settings > Developer > "Allow remote automation", then `python tests/nfr/nfr05_safari_check.py --base http://localhost:8000 --out docs/nfr/evidence/nfr05` |
-| Microsoft Edge | — | not installed on the test Mac | not run | **Needs a person:** install Edge, then `--browsers msedge` |
+| Google Chrome | 159.0.8154.112 | installed app | 22/22 | **PASS** |
+| Firefox | 162.0.1 | Playwright build of Firefox | 22/22 | **PASS** (engine build, not the Mozilla-signed app) |
+| Apple Safari | 26.0.1 (macOS 26.0.1, arm64) | installed app, through `safaridriver` | 22/22 | **PASS** (see the method note below) |
+| Microsoft Edge | — | not installed on the test Mac | not run | **BLOCKED:** `--browsers msedge` reports "Chromium distribution 'msedge' is not found". Needs a person to install Edge and run step 2 |
 
-Playwright's WebKit build crashes at launch on this macOS version, so it could
-not be used as a stand-in for Safari. Safari must be tested in the real app.
+**Safari method.** A Safari window cannot be made 360 px wide, and the app sends `X-Frame-Options: DENY`. The script therefore fetches each page with the logged-in session and has Safari render it in a same-origin `srcdoc` iframe of exactly 360 × 800 (or 1280 × 800). The page's own CSS media queries, JavaScript and fonts run in Safari's engine. Every check is the same as for Chrome and Firefox.
+
+**Safari runs on 19 December.**
+- The first full run passed its first 3 checks, then stopped: the script ran its link lookup before Safari had finished loading the page. When run separately, the same step found the links.
+- The lookup now waits up to 5 seconds (`first_link`); no pass/fail check was changed.
+- Runs after that: 22/22 and 22/22. The evidence is from the last run.
+
+**SafariDriver crash (environment, not the project).** Two crash reports on this Mac (`~/Library/Logs/DiagnosticReports/safaridriver-2026-12-19-2244*.ips`) show `safaridriver` stopping with `SIGSEGV` (null pointer) in Apple's `+[WDSafariDriver authorizationWithUser:password:]`, called at start-up from a shell. That is the authorization path `safaridriver --enable` uses to ask for an administrator password. The project never calls it: the scripts run only `safaridriver --version` and `safaridriver -p PORT`. Once "Allow remote automation" was on (Safari > Settings > Developer), sessions started normally.
+
+Playwright's own WebKit build also crashes at launch on this macOS version. It is not the Safari app, so it is not used.
 
 ## NFR-06 Maintainability (MVC)
 

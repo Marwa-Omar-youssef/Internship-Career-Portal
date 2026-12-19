@@ -1,15 +1,17 @@
 {
-  "run_at_utc": "2026-12-18T21:42:51+00:00",
+  "run_at_utc": "2026-12-19T20:49:47+00:00",
   "base_url": "https://localhost:8443",
   "client_host": "Darwin 25.0.0 arm64",
   "browser_versions": {
     "chrome": "159.0.8154.112",
     "firefox": "162.0.1"
   },
-  "browsers_not_run": {},
+  "browsers_not_run": {
+    "msedge": "Error: BrowserType.launch: Chromium distribution 'msedge' is not found at /Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
+  },
   "checks": 44,
   "failed": 0,
-  "passed": true,
+  "passed": false,
   "results": [
     {
       "browser": "chrome",
