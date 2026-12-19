@@ -1,1 +1,11 @@
-participant,group,date,browser_and_device,completed,assisted,time_seconds,errors,q1_easy,q2_knew_next_step,q3_clear_labels,q4_confident,most_confusing_moment
+participant,group,first_time_user,date,browser_and_device,completed,assisted,time_seconds,errors,q1_easy,q2_knew_next_step,q3_clear_labels,q4_confident,most_confusing_moment
+S1,S,,,,,,,,,,,,
+S2,S,,,,,,,,,,,,
+S3,S,,,,,,,,,,,,
+S4,S,,,,,,,,,,,,
+S5,S,,,,,,,,,,,,
+R1,R,,,,,,,,,,,,
+R2,R,,,,,,,,,,,,
+R3,R,,,,,,,,,,,,
+R4,R,,,,,,,,,,,,
+R5,R,,,,,,,,,,,,

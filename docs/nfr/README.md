@@ -8,7 +8,7 @@ produced by actually running the listed command; nothing is estimated.
 |---|---|---|---|---|
 | NFR-01 Performance | ≥ 95% of page and search requests within 3 s with 20 concurrent users (uploads excluded) | Load test, `tests/nfr/nfr01_load_test.py` | 2,440 requests, 0 errors, median 35.3 ms, p95 67.3 ms, 100% within 3 s | **Verified** |
 | NFR-02 Security | Salted one-way password hashing; role-based authorization; HTTPS between browser and server | Unit/security tests, HTTPS check `tests/nfr/nfr02_https_check.py`, HTTP journey | 10/10 HTTPS checks; 95 security tests; journey role checks pass | **Verified** |
-| NFR-03 Usability | ≥ 4 of 5 first-time students search and apply unaided; ≥ 4 of 5 first-time recruiters create and publish a listing unaided | Moderated usability test, `nfr03_usability_protocol.md` | Protocol and templates ready; **no sessions run yet** | **Blocked: human participants required** |
+| NFR-03 Usability | ≥ 4 of 5 first-time students search and apply unaided; ≥ 4 of 5 first-time recruiters create and publish a listing unaided | Moderated usability test, `nfr03_usability_protocol.md` | Protocol and results sheet ready; **no sessions run yet**. Automated walk-through (developer testing, not participants): both tasks completable | **Blocked: human participants required** |
 | NFR-04 Data integrity | No duplicate applications or favorites; invalid status transitions rejected; résumé references preserved | Live MySQL probe (113 checks), unit tests, schema constraints | All pass | **Verified** |
 | NFR-05 Compatibility | Latest Chrome, Firefox, Edge and Safari; no horizontal overflow at ≥ 360 px on main pages | Browser automation, `tests/nfr/nfr05_browser_check.py`, `nfr05_safari_check.py` | Chrome 159 and Firefox 162: 44/44 page checks pass at 360 px and 1280 px. **Safari and Edge not yet run** | **Partly verified: Safari and Edge need a person (see below)** |
 | NFR-06 Maintainability | MVC: presentation, application logic and data access separated | Architecture tests, `tests/test_architecture.py` | 154 checks pass; controllers never use the database, all SQL is in `src/repositories/` | **Verified** |
@@ -93,10 +93,21 @@ This requirement can only be verified by observing real first-time users.
 
 - the protocol, the participant criteria, the tasks and success criteria;
 - the moderator script and the questionnaire;
-- `nfr03_results_template.csv` to record the outcomes.
+- `nfr03_results_template.csv` to record the outcomes (rows S1–S5 and R1–R5);
+- `python tests/nfr/nfr03_summary.py`, which reports MET for a group only when five
+  first-time participants are recorded and at least four succeeded unaided.
 
 **No participants have been tested and no results exist yet.** The team must
 run 5 student sessions and 5 recruiter sessions and record what happened.
+
+**Developer testing (not participants).** `python tests/nfr/nfr03_walkthrough.py`
+drives Chrome through both tasks using only the visible labels, from new accounts.
+Run of 19 December 2026: both tasks completed (student 13 steps, recruiter 5 steps).
+The findings are in `evidence/nfr03_automated/README.md`. The main risk is that a new
+student without a résumé is sent to the profile page and not brought back to the
+listing. The run also showed that the protocol's first Student task asked for a remote
+data internship, which the demo data does not contain; the task has been corrected.
+This shows that the tasks can be done, not that first-time users can do them unaided.
 
 ## NFR-04 Data integrity
 
@@ -149,4 +160,4 @@ not be used as a stand-in for Safari. Safari must be tested in the real app.
 
 There are no exceptions: `CONTROLLER_DB_EXCEPTIONS` is empty.
 
-**Result:** all 154 pass (unit suite of 19 December 2026: 661 passed, 5 skipped).
+**Result:** all 154 pass (unit suite of 19 December 2026: 667 passed, 5 skipped).
