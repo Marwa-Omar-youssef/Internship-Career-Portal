@@ -14,8 +14,18 @@ class Resume:
     def by_id(resume_id): return query("SELECT * FROM resumes WHERE resume_id=%s",(resume_id,),one=True)
 
     @staticmethod
-    def for_recruiter(resume_id, recruiter_id):
-        """Return a résumé only if it was submitted to one of this recruiter's listings.
+    def validate_pdf(upload):
+        """Returns (ok, error_message): extension, real %PDF- header, not empty, max 5 MB."""
+        if upload is None or not upload.filename:
+            return False, 'No file selected.'
+        if not upload.filename.lower().endswith('.pdf'):
+            return False, 'Résumé must be a PDF file.'
+        upload.stream.seek(0, os.SEEK_END); size = upload.stream.tell(); upload.stream.seek(0)
+        header = upload.stream.read(5); upload.stream.seek(0)
+        if size == 0: return False, 'Résumé file is empty.'
+        if size > MAX_RESUME_SIZE: return False, 'Résumé must be 5 MB or smaller.'
+        if header != b'%PDF-': return False, 'The uploaded file is not a valid PDF.'
+        return True, None
 
         The same résumé can be attached to several applications for the same
         recruiter, so LIMIT 1 keeps the result to a single row.

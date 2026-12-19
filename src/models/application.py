@@ -64,54 +64,15 @@ class Application:
         finally: cur.close(); conn.close()
     @staticmethod
     def withdraw(application_id,student_id):
-        conn=Database.get_connection(); cur=conn.cursor()
-        try:
-            cur.execute(
-                "SELECT a.status,j.title,j.recruiter_id,u.user_id "
-                "FROM applications a JOIN job_listings j USING(listing_id) "
-                "JOIN recruiters r USING(recruiter_id) JOIN users u USING(user_id) "
-                "WHERE a.application_id=%s AND a.student_id=%s FOR UPDATE",
-                (application_id,student_id),
-            )
-            row=cur.fetchone()
-            if not row or not can_student_withdraw(row[0]):
-                raise ValueError('Only your Submitted or Under Review applications can be withdrawn.')
-            cur.execute("UPDATE applications SET status='Withdrawn' WHERE application_id=%s",(application_id,))
-            cur.execute(
-                "INSERT INTO notifications (user_id,message) VALUES (%s,%s)",
-                (row[3],f'An application for {row[1]} was withdrawn.'),
-            )
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
-        finally:
-            cur.close(); conn.close()
-
+        row=query("SELECT a.status,j.title FROM applications a JOIN job_listings j USING(listing_id) WHERE a.application_id=%s AND a.student_id=%s",(application_id,student_id),one=True)
+        if not row or not can_student_withdraw(row['status']): raise ValueError('Only your Submitted or Under Review applications can be withdrawn.')
+        execute("UPDATE applications SET status='Withdrawn' WHERE application_id=%s",(application_id,))
+        execute("INSERT INTO notifications (user_id,message) SELECT u.user_id,%s FROM job_listings j JOIN recruiters r USING(recruiter_id) JOIN users u USING(user_id) WHERE j.listing_id=(SELECT listing_id FROM applications WHERE application_id=%s)",(f'An application for {row["title"]} was withdrawn.',application_id))
     @staticmethod
-    def update_group(application_id, recruiter_id, group):
-        if group not in REVIEW_GROUPS:
-            raise ValueError('Invalid review group.')
-
-        owned = query(
-            "SELECT a.application_id FROM applications a "
-            "JOIN job_listings j USING(listing_id) "
-            "WHERE a.application_id=%s AND j.recruiter_id=%s",
-            (application_id, recruiter_id),
-            one=True,
-        )
-
-        if not owned:
-            raise ValueError('Application not found or not owned by you.')
-
-        execute(
-            "UPDATE applications a "
-            "JOIN job_listings j USING(listing_id) "
-            "SET a.review_group=%s "
-            "WHERE a.application_id=%s AND j.recruiter_id=%s",
-            (group, application_id, recruiter_id),
-        )
-
+    def update_group(application_id,recruiter_id,group):
+        if group not in REVIEW_GROUPS: raise ValueError('Invalid review group.')
+        result=execute("UPDATE applications a JOIN job_listings j USING(listing_id) SET a.review_group=%s WHERE a.application_id=%s AND j.recruiter_id=%s",(group,application_id,recruiter_id))
+        if result[1]==0: raise ValueError('Application not found or not owned by you.')
     @staticmethod
     def feedback(application_id, recruiter_id, text):
         owned = query(

@@ -11,7 +11,7 @@ def apply(listing_id):
     # Only published listings whose deadline has not passed accept applications (FR-05, FR-08).
     if not listing or listing['status']!='Published' or Application.deadline_passed(listing['deadline']): abort(404)
     resumes=Student.resumes(student['student_id'])
-    if not resumes: flash('Upload a PDF résumé to your profile before applying.','error'); return redirect(url_for('profile.student_profile'))
+    if not resumes: flash('Upload a PDF résumé before applying.','error'); return redirect(url_for('application.mine'))
     if Application.exists(student['student_id'],listing_id): flash('You have already applied to this opportunity.','error'); return redirect(url_for('opportunity.details',listing_id=listing_id))
     if request.method=='POST':
         if request.form.get('confirm')!='yes': return redirect(url_for('opportunity.details',listing_id=listing_id))
