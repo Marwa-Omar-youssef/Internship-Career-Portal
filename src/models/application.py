@@ -1,3 +1,4 @@
+from datetime import date, datetime  # ADDED
 from src.core.db_singleton import query, execute, Database
 from src.core.business_rules import APPLICATION_TRANSITIONS as TRANSITIONS, REVIEW_GROUPS, can_student_withdraw
 from mysql.connector.errors import IntegrityError
@@ -7,6 +8,13 @@ class Application:
         return query("SELECT a.*,j.title,j.listing_id,j.status listing_status,j.deadline,r.company_name,i.date_time interview_date,i.format interview_format,i.location_or_link interview_location FROM applications a JOIN job_listings j USING(listing_id) JOIN recruiters r USING(recruiter_id) LEFT JOIN interviews i USING(application_id) WHERE a.student_id=%s ORDER BY a.submitted_at DESC",(student_id,),all=True)
     @staticmethod
     def exists(student_id,listing_id): return bool(query("SELECT application_id FROM applications WHERE student_id=%s AND listing_id=%s",(student_id,listing_id),one=True))
+    # ADDED: deadline check (used by the details page and the unit tests)
+    @staticmethod
+    def deadline_passed(deadline):
+        """True if the deadline date is before today."""
+        if isinstance(deadline, datetime):
+            deadline = deadline.date()
+        return deadline is not None and deadline < date.today()
     @staticmethod
     def submit(student_id,listing_id,resume_id):
         conn=Database.get_connection(); cur=conn.cursor()
@@ -15,6 +23,9 @@ class Application:
             row=cur.fetchone()
             if not row: raise ValueError('This listing is closed, expired, or the résumé is invalid.')
             recruiter_id=row[0]
+            # ADDED: duplicate application check
+            cur.execute("SELECT 1 FROM applications WHERE student_id=%s AND listing_id=%s",(student_id,listing_id))
+            if cur.fetchone(): raise ValueError('You have already applied to this listing.')
             cur.execute("INSERT INTO applications (student_id,listing_id,resume_id) VALUES (%s,%s,%s)",(student_id,listing_id,resume_id)); app_id=cur.lastrowid
             cur.execute("INSERT INTO notifications (user_id,message) SELECT user_id,%s FROM recruiters WHERE recruiter_id=%s",(f'New application received for listing #{listing_id}.',recruiter_id))
             conn.commit(); return app_id
@@ -51,72 +62,16 @@ class Application:
         finally: cur.close(); conn.close()
     @staticmethod
     def withdraw(application_id,student_id):
-        conn=Database.get_connection(); cur=conn.cursor()
-        try:
-            cur.execute(
-                "SELECT a.status,j.title,j.recruiter_id,u.user_id "
-                "FROM applications a JOIN job_listings j USING(listing_id) "
-                "JOIN recruiters r USING(recruiter_id) JOIN users u USING(user_id) "
-                "WHERE a.application_id=%s AND a.student_id=%s FOR UPDATE",
-                (application_id,student_id),
-            )
-            row=cur.fetchone()
-            if not row or not can_student_withdraw(row[0]):
-                raise ValueError('Only your Submitted or Under Review applications can be withdrawn.')
-            cur.execute("UPDATE applications SET status='Withdrawn' WHERE application_id=%s",(application_id,))
-            cur.execute(
-                "INSERT INTO notifications (user_id,message) VALUES (%s,%s)",
-                (row[3],f'An application for {row[1]} was withdrawn.'),
-            )
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
-        finally:
-            cur.close(); conn.close()
-
+        row=query("SELECT a.status,j.title FROM applications a JOIN job_listings j USING(listing_id) WHERE a.application_id=%s AND a.student_id=%s",(application_id,student_id),one=True)
+        if not row or not can_student_withdraw(row['status']): raise ValueError('Only your Submitted or Under Review applications can be withdrawn.')
+        execute("UPDATE applications SET status='Withdrawn' WHERE application_id=%s",(application_id,))
+        execute("INSERT INTO notifications (user_id,message) SELECT u.user_id,%s FROM job_listings j JOIN recruiters r USING(recruiter_id) JOIN users u USING(user_id) WHERE j.listing_id=(SELECT listing_id FROM applications WHERE application_id=%s)",(f'An application for {row["title"]} was withdrawn.',application_id))
     @staticmethod
-    def update_group(application_id, recruiter_id, group):
-        if group not in REVIEW_GROUPS:
-            raise ValueError('Invalid review group.')
-
-        owned = query(
-            "SELECT a.application_id FROM applications a "
-            "JOIN job_listings j USING(listing_id) "
-            "WHERE a.application_id=%s AND j.recruiter_id=%s",
-            (application_id, recruiter_id),
-            one=True,
-        )
-
-        if not owned:
-            raise ValueError('Application not found or not owned by you.')
-
-        execute(
-            "UPDATE applications a "
-            "JOIN job_listings j USING(listing_id) "
-            "SET a.review_group=%s "
-            "WHERE a.application_id=%s AND j.recruiter_id=%s",
-            (group, application_id, recruiter_id),
-        )
-
+    def update_group(application_id,recruiter_id,group):
+        if group not in REVIEW_GROUPS: raise ValueError('Invalid review group.')
+        result=execute("UPDATE applications a JOIN job_listings j USING(listing_id) SET a.review_group=%s WHERE a.application_id=%s AND j.recruiter_id=%s",(group,application_id,recruiter_id))
+        if result[1]==0: raise ValueError('Application not found or not owned by you.')
     @staticmethod
-    def feedback(application_id, recruiter_id, text):
-        owned = query(
-            "SELECT a.application_id FROM applications a "
-            "JOIN job_listings j USING(listing_id) "
-            "WHERE a.application_id=%s AND j.recruiter_id=%s",
-            (application_id, recruiter_id),
-            one=True,
-        )
-
-        if not owned:
-            raise ValueError('Application not found or not owned by you.')
-
-        execute(
-            "UPDATE applications a "
-            "JOIN job_listings j USING(listing_id) "
-            "SET a.student_feedback=%s "
-            "WHERE a.application_id=%s AND j.recruiter_id=%s",
-            (text, application_id, recruiter_id),
-        )
-
+    def feedback(application_id,recruiter_id,text):
+        result=execute("UPDATE applications a JOIN job_listings j USING(listing_id) SET a.student_feedback=%s WHERE a.application_id=%s AND j.recruiter_id=%s",(text,application_id,recruiter_id))
+        if not result[1]: raise ValueError('Application not found or not owned by you.')
