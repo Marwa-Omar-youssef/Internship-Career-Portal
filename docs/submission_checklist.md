@@ -22,7 +22,7 @@ The script uses `git archive`, so only committed files are included. `.env`, `.v
 | CI/CD in `.github/workflows/` | `.github/workflows/ci.yml` | Yes. It must pass on GitHub before the merge |
 | At least 12 unit test scripts and fixtures | `tests/` (24 unit test files, 483 tests, `conftest.py`), plus `tests/e2e/` and `tests/nfr/` | Yes |
 | Schemas, seed data, configuration templates | `deployment/db/schema.sql`, `deployment/db/seed.sql`, `.env.example` | Yes |
-| FinalReport.pdf (about 5–8 pages): testing and NFR verification, user documentation, technical documentation | `FinalReport.pdf` (source `docs/final_report/FinalReport.html`) | **Draft, 7 pages. The team must complete the yellow "TEAM TO WRITE" boxes and rebuild it** |
+| FinalReport.pdf (about 5–8 pages): testing and NFR verification, user documentation, technical documentation | `FinalReport.pdf` (source `docs/final_report/FinalReport.html`) | **Draft, 8 pages. The team must complete the yellow "TEAM TO WRITE" boxes and rebuild it** |
 | SRS and Design Document | `docs/CSAI203_SRS_Team_202401652.pdf`, `docs/CSAI203_Design_Team_202401652.pdf` | See the open items below |
 | Supporting documents | `README.md`, `docs/user_guide.md`, `docs/api_endpoints.md`, `docs/testing.md`, `docs/nfr/`, `deployment/setup_instructions.md` | Yes |
 
