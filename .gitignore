@@ -15,3 +15,8 @@ uploads/
 caddy-root.crt
 http_journey_state.json
 journey.json
+
+# pytest-cov data
+.coverage
+.coverage.*
+htmlcov/

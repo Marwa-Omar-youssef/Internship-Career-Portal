@@ -4,7 +4,8 @@ from src.core.db_singleton import query, execute
 class FavoriteRepository:
     @staticmethod
     def for_student(student_id):
-        return query("SELECT f.*,j.title,j.status listing_status,j.deadline,r.company_name FROM favorites f JOIN job_listings j USING(listing_id) JOIN recruiters r USING(recruiter_id) WHERE f.student_id=%s ORDER BY f.saved_at DESC", (student_id,), all=True)
+        """Saved listings, newest first, with whether the Student already applied (FR-15, FR-23)."""
+        return query("SELECT f.*,j.title,j.status listing_status,j.deadline,r.company_name,EXISTS(SELECT 1 FROM applications a WHERE a.student_id=f.student_id AND a.listing_id=f.listing_id) applied FROM favorites f JOIN job_listings j USING(listing_id) JOIN recruiters r USING(recruiter_id) WHERE f.student_id=%s ORDER BY f.saved_at DESC", (student_id,), all=True)
 
     @staticmethod
     def find(student_id, listing_id):

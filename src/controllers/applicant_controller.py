@@ -1,4 +1,5 @@
-from flask import Blueprint,render_template,request,session,redirect,url_for,flash,abort
+from flask import Blueprint,Response,render_template,request,session,redirect,url_for,flash,abort
+from src.models.applicant_export import ApplicantExport
 from src.models.application import Application
 from src.models.recruiter import Recruiter
 from src.models.job_listing import JobListing
@@ -34,6 +35,16 @@ def board(listing_id):
     if status not in APPLICATION_STATUSES: status=None
     applications=Application.board(listing_id,recruiter['recruiter_id'],status)
     return render_template('applicant/board.html',listing=JobListing.get(listing_id),applications=applications,groups=group_applications(applications),statuses=APPLICATION_STATUSES,selected_status=status)
+@bp.route('/recruiter/applicants/<int:listing_id>/export.csv')
+def export_csv(listing_id):
+    """FR-25 (SRS v2.0): download the listing's applicants as CSV (no private notes)."""
+    recruiter=Recruiter.by_user(session['user_id'])
+    if not recruiter: return missing_profile_redirect()
+    if not JobListing.owned(listing_id,recruiter['recruiter_id']): abort(404)
+    csv_text=ApplicantExport.to_csv(Application.board(listing_id,recruiter['recruiter_id']))
+    return Response(csv_text,mimetype='text/csv',headers={
+        'Content-Disposition':f'attachment; filename="{ApplicantExport.file_name(listing_id)}"',
+        'Cache-Control':'no-store'})
 @bp.route('/recruiter/applications/<int:application_id>',methods=['GET','POST'])
 def review(application_id):
     recruiter=Recruiter.by_user(session['user_id'])

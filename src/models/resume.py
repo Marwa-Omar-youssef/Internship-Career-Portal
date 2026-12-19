@@ -1,7 +1,6 @@
 import os
 
-from pypdf import PdfReader
-
+from src.core.pdf_adapter import pdf_inspector
 from src.repositories.resume_repository import ResumeFileRepository, ResumeRepository
 
 MAX_RESUME_SIZE = 5 * 1024 * 1024  # 5 MB
@@ -33,17 +32,11 @@ class Resume:
 
     @staticmethod
     def is_readable_pdf(stream):
-        """True only for an unencrypted PDF that parses and has at least one page (FR-09)."""
-        stream.seek(0)
-        try:
-            pdf = PdfReader(stream, strict=True)
-            if pdf.is_encrypted or not pdf.pages:
-                return False
-            return pdf.trailer['/Root'].get('/Type') == '/Catalog'
-        except Exception:
-            return False
-        finally:
-            stream.seek(0)
+        """True only for an unencrypted PDF that parses and has at least one page (FR-09).
+
+        The PDF library is reached through an Adapter (src/core/pdf_adapter.py).
+        """
+        return pdf_inspector.is_readable(stream)
 
     @staticmethod
     def check_upload(upload):

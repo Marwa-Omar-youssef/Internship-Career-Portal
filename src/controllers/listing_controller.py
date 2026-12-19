@@ -74,3 +74,12 @@ def close(listing_id):
     if not JobListing.owned(listing_id,recruiter['recruiter_id']): abort(404)
     JobListing.close(listing_id,recruiter['recruiter_id'])
     flash('Listing closed.','success'); return redirect(url_for('listing.listings'))
+@bp.post('/recruiter/listings/<int:listing_id>/duplicate')
+def duplicate(listing_id):
+    """FR-24 (SRS v2.0): copy a listing as a new Draft, then open it for editing."""
+    recruiter=Recruiter.by_user(session['user_id'])
+    if not recruiter: abort(404)
+    try: new_id=JobListing.duplicate(listing_id,recruiter['recruiter_id'])
+    except ValueError: abort(404)
+    flash('Listing copied as a new draft. Review it, then save or publish.','success')
+    return redirect(url_for('listing.form',listing_id=new_id))

@@ -6,17 +6,7 @@ import secrets
 
 from src.config import TestingConfig, _validated_secret_key, get_config
 from src.core.security import csrf_token, validate_csrf_request
-from src.controllers.auth_controller import bp as auth_bp
-from src.controllers.profile_controller import bp as profile_bp
-from src.controllers.listing_controller import bp as listing_bp
-from src.controllers.opportunity_controller import bp as opportunity_bp
-from src.controllers.application_controller import bp as application_bp
-from src.controllers.skill_gap_controller import bp as skill_gap_bp
-from src.controllers.notification_controller import bp as notification_bp
-from src.controllers.applicant_controller import bp as applicant_bp
-from src.controllers.interview_controller import bp as interview_bp
-from src.controllers.student_controller import bp as student_bp
-from src.controllers.recruiter_controller import bp as recruiter_bp
+from src.controllers import blueprint_names, register_blueprints
 
 
 def create_app(config_name=None):
@@ -43,8 +33,7 @@ def create_app(config_name=None):
     def inject_csrf_token():
         return {'csrf_token': csrf_token}
 
-    app.register_blueprint(auth_bp)
-    for bp in (profile_bp,listing_bp,opportunity_bp,application_bp,skill_gap_bp,notification_bp,applicant_bp,interview_bp,student_bp,recruiter_bp): app.register_blueprint(bp)
+    register_blueprints(app)
 
     @app.before_request
     def require_role():
@@ -66,13 +55,8 @@ def create_app(config_name=None):
         if not session.get('user_id'):
             flash('Please log in to continue.','error'); return redirect(url_for('auth.login'))
         if endpoint=='auth.logout': return
-        student_only = (
-            'student.', 'skill_gap.', 'application.',
-            'opportunity.',
-        )
-        recruiter_only = (
-            'recruiter.', 'listing.', 'applicant.', 'interview.',
-        )
+        student_only = tuple(f'{name}.' for name in sorted(blueprint_names('student')))
+        recruiter_only = tuple(f'{name}.' for name in sorted(blueprint_names('recruiter')))
         expected = None
         if endpoint == 'profile.student_profile' or endpoint.startswith(student_only):
             expected = 'Student'

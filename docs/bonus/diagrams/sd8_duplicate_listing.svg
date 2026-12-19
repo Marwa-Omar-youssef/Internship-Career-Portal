@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="760" viewBox="0 0 1350 760"><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#333" stroke-width="1.3"/></marker>
+<marker id="hollow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L13,7 L0,14 z" fill="#fff" stroke="#333" stroke-width="1.2"/></marker>
+<marker id="diamond" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="15" markerHeight="10" orient="auto"><path d="M1,5 L8,1 L15,5 L8,9 z" fill="#333"/></marker>
+</defs><rect width="100%" height="100%" fill="#fff"/><text x="675.0" y="26" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">SD8 – Duplicate a listing as a draft (FR-24, UC-16): Model rule + Repository unit of work</text>
+<circle cx="130.71428571428572" cy="50" r="11" fill="#fff" stroke="#333" stroke-width="1.4"/>
+<line x1="130.71428571428572" y1="61" x2="130.71428571428572" y2="92" stroke="#333" stroke-width="1.2"/>
+<line x1="112.71428571428572" y1="72" x2="148.71428571428572" y2="72" stroke="#333" stroke-width="1.2"/>
+<line x1="130.71428571428572" y1="92" x2="115.71428571428572" y2="114" stroke="#333" stroke-width="1.2"/>
+<line x1="130.71428571428572" y1="92" x2="145.71428571428572" y2="114" stroke="#333" stroke-width="1.2"/>
+<text x="130.71428571428572" y="132" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Recruiter</text>
+<line x1="130.71428571428572" y1="140" x2="130.71428571428572" y2="740" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="236.6428571428571" y="60" width="151" height="52" rx="4" fill="#e6f0fb" stroke="#5b86b0" stroke-width="1.2"/>
+<text x="312.1428571428571" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«View»</text>
+<text x="312.1428571428571" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ListingListView</text>
+<line x1="312.1428571428571" y1="140" x2="312.1428571428571" y2="740" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="409.07142857142856" y="60" width="169" height="52" rx="4" fill="#fdf0dd" stroke="#c9852f" stroke-width="1.2"/>
+<text x="493.57142857142856" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Controller»</text>
+<text x="493.57142857142856" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">ListingController</text>
+<line x1="493.57142857142856" y1="140" x2="493.57142857142856" y2="740" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="620.0" y="60" width="110" height="52" rx="4" fill="#e5f4e6" stroke="#4f9a55" stroke-width="1.2"/>
+<text x="675.0" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Model»</text>
+<text x="675.0" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">JobListing</text>
+<line x1="675.0" y1="140" x2="675.0" y2="740" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="771.9285714285713" y="60" width="169" height="52" rx="4" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="856.4285714285713" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Repository»</text>
+<text x="856.4285714285713" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Repository (base)</text>
+<line x1="856.4285714285713" y1="140" x2="856.4285714285713" y2="740" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="953.142857142857" y="60" width="169.42857142857142" height="52" rx="4" fill="#efe6f7" stroke="#7d5aa6" stroke-width="1.2"/>
+<text x="1037.8571428571427" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Repository»</text>
+<text x="1037.8571428571427" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">JobListingRepository</text>
+<line x1="1037.8571428571427" y1="140" x2="1037.8571428571427" y2="740" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<rect x="1161.7857142857142" y="60" width="115" height="52" rx="4" fill="#f3f3f3" stroke="#777777" stroke-width="1.2"/>
+<text x="1219.2857142857142" y="78" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«Singleton»</text>
+<text x="1219.2857142857142" y="92" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Database</text>
+<line x1="1219.2857142857142" y1="140" x2="1219.2857142857142" y2="740" stroke="#999" stroke-width="1.2" stroke-dasharray="5,5"/>
+<line x1="130.71428571428572" y1="170" x2="312.1428571428571" y2="170" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="221.42857142857142" y="165" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">click Duplicate</text>
+<line x1="312.1428571428571" y1="208" x2="493.57142857142856" y2="208" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="402.85714285714283" y="203" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">POST /recruiter/listings/12/duplicate (CSRF)</text>
+<line x1="493.57142857142856" y1="246" x2="675.0" y2="246" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="584.2857142857142" y="241" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">duplicate(12, recruiter_id)</text>
+<line x1="675.0" y1="284" x2="856.4285714285713" y2="284" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="765.7142857142857" y="279" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">transaction()</text>
+<line x1="856.4285714285713" y1="322" x2="1219.2857142857142" y2="322" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="1037.8571428571427" y="317" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">transaction(): one connection + cursor</text>
+<line x1="675.0" y1="360" x2="1037.8571428571427" y2="360" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="856.4285714285713" y="355" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">lock_owned_copy_source(cur, 12, rid)</text>
+<line x1="1037.8571428571427" y1="398" x2="675.0" y2="398" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#open)"/>
+<text x="856.4285714285713" y="393" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555">fields (SELECT … FOR UPDATE) or None</text>
+<rect x="60" y="428" width="1240" height="264" rx="0" fill="none" stroke="#333" stroke-width="1.2"/>
+<rect x="60" y="428" width="46" height="18" rx="0" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="66" y="441" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="start" fill="#111">alt</text>
+<text x="114" y="441" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#111">[not the recruiter&#x27;s listing]</text>
+<line x1="675.0" y1="466" x2="493.57142857142856" y2="466" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#open)"/>
+<text x="584.2857142857142" y="461" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555">ValueError → rollback → 404</text>
+<line x1="60" y1="494" x2="1300" y2="494" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="70" y="509" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#111">[listing owned by the recruiter]</text>
+<polyline points="675.0,530 715.0,530 715.0,546 677.0,546" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="721.0" y="534" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">title = &quot;Copy of …&quot;; past deadline → today</text>
+<line x1="675.0" y1="566" x2="1037.8571428571427" y2="566" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="856.4285714285713" y="561" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">insert_draft(cur, rid, data)</text>
+<line x1="675.0" y1="602" x2="1037.8571428571427" y2="602" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="856.4285714285713" y="597" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">copy_skills(cur, 12, new_id)</text>
+<line x1="856.4285714285713" y1="638" x2="1219.2857142857142" y2="638" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="1037.8571428571427" y="633" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">commit (or rollback on any error)</text>
+<line x1="675.0" y1="674" x2="493.57142857142856" y2="674" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#open)"/>
+<text x="584.2857142857142" y="669" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555">new_id</text>
+<line x1="493.57142857142856" y1="734" x2="130.71428571428572" y2="734" stroke="#333" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#open)"/>
+<text x="312.1428571428571" y="729" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555">redirect to /recruiter/listings/&lt;new_id&gt;/edit (Draft)</text></svg>

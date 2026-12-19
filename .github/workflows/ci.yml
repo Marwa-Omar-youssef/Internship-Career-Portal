@@ -23,7 +23,11 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m compileall -q src tests
-      - run: pytest -q
+      - name: Unit and route tests with coverage of controllers and repositories (Bonus 3)
+        run: |
+          pytest -q --cov=src/controllers --cov=src/repositories \
+            --cov-report=term-missing --cov-report=markdown-append:$GITHUB_STEP_SUMMARY \
+            --cov-fail-under=80
 
   mysql-integration:
     name: Live MySQL tests (isolated test database)
@@ -60,8 +64,11 @@ jobs:
           sed 's/internship_career_portal/internship_career_portal_test/g' deployment/db/schema.sql \
             | mysql -h 127.0.0.1 -uroot
           mysql -h 127.0.0.1 -uroot internship_career_portal_test < deployment/db/seed.sql
-      - name: Run the live MySQL tests (20-FR audit, recruitment journey, résumé access)
-        run: pytest -q tests/test_mysql_fr_audit.py tests/test_mysql_integration.py
+      - name: Full suite with live MySQL and test_client integration tests, with coverage (Bonus 3)
+        run: |
+          pytest -q --cov=src/controllers --cov=src/repositories \
+            --cov-report=term-missing --cov-report=markdown-append:$GITHUB_STEP_SUMMARY \
+            --cov-fail-under=80
 
   docker:
     name: Build and verify Docker deployment (HTTPS proxy)

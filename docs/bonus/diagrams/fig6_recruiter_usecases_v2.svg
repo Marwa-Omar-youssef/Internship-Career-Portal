@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="560" viewBox="0 0 1240 560"><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#333" stroke-width="1.3"/></marker>
+<marker id="hollow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L13,7 L0,14 z" fill="#fff" stroke="#333" stroke-width="1.2"/></marker>
+<marker id="diamond" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="15" markerHeight="10" orient="auto"><path d="M1,5 L8,1 L15,5 L8,9 z" fill="#333"/></marker>
+</defs><rect width="100%" height="100%" fill="#fff"/><text x="620.0" y="26" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Figure 6: Recruiter use cases added in SRS v2.0</text>
+<rect x="250" y="50" width="960" height="460" rx="6" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="730.0" y="70" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Internship &amp; Career Portal</text>
+<circle cx="110" cy="210" r="11" fill="#fff" stroke="#333" stroke-width="1.4"/>
+<line x1="110" y1="221" x2="110" y2="252" stroke="#333" stroke-width="1.2"/>
+<line x1="92" y1="232" x2="128" y2="232" stroke="#333" stroke-width="1.2"/>
+<line x1="110" y1="252" x2="95" y2="274" stroke="#333" stroke-width="1.2"/>
+<line x1="110" y1="252" x2="125" y2="274" stroke="#333" stroke-width="1.2"/>
+<text x="110" y="292" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">Recruiter</text>
+<ellipse cx="470" cy="120" rx="118" ry="27" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="470" y="117.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">Manage Opportunity</text>
+<text x="470" y="131.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">Listings</text>
+<ellipse cx="470" cy="260" rx="118" ry="27" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="470" y="264.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">Review Applicants</text>
+<ellipse cx="470" cy="400" rx="118" ry="27" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="470" y="404.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">View Notifications</text>
+<ellipse cx="820" cy="120" rx="125" ry="27" fill="#fff7cc" stroke="#b08900" stroke-width="1.3"/>
+<text x="820" y="117.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">UC-16 Duplicate Listing</text>
+<text x="820" y="131.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">as Draft (FR-24)</text>
+<ellipse cx="820" cy="260" rx="125" ry="27" fill="#fff7cc" stroke="#b08900" stroke-width="1.3"/>
+<text x="820" y="257.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">UC-17 Export Applicants</text>
+<text x="820" y="271.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">as CSV (FR-25)</text>
+<ellipse cx="820" cy="400" rx="125" ry="27" fill="#fff7cc" stroke="#b08900" stroke-width="1.3"/>
+<text x="820" y="397.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">UC-14 Mark All</text>
+<text x="820" y="411.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">Notifications Read (FR-22)</text>
+<ellipse cx="1090" cy="190" rx="95" ry="27" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="1090" y="187.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">Verify Listing</text>
+<text x="1090" y="201.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111">Ownership</text>
+<line x1="128" y1="250" x2="352" y2="120" stroke="#333" stroke-width="1.2"/>
+<line x1="128" y1="250" x2="352" y2="260" stroke="#333" stroke-width="1.2"/>
+<line x1="128" y1="250" x2="352" y2="400" stroke="#333" stroke-width="1.2"/>
+<line x1="695" y1="120" x2="588" y2="120" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="645.5" y="116.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«extend»</text>
+<line x1="695" y1="260" x2="588" y2="260" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="645.5" y="256.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«extend»</text>
+<line x1="695" y1="400" x2="588" y2="400" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="645.5" y="396.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«extend»</text>
+<line x1="930" y1="134" x2="1020" y2="172" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="979.0" y="149.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«include»</text>
+<line x1="930" y1="246" x2="1020" y2="208" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="979.0" y="223.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#111">«include»</text>
+<ellipse cx="280" cy="535" rx="18" ry="10" fill="#fff7cc" stroke="#b08900" stroke-width="1.3"/>
+<text x="306" y="539" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">New in SRS v2.0 (FR-21 to FR-25)</text>
+<ellipse cx="590" cy="535" rx="18" ry="10" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="616" y="539" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#111">Existing use case (SRS v1.0)</text></svg>
