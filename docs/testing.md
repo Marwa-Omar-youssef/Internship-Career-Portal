@@ -78,3 +78,17 @@ The database-only restart was checked by hand: after `docker restart icp-db-1`, 
 ## 4. Manual checks
 
 Before a release, a team member should also click through the main pages in a browser. The scripted browser checks (NFR-05) cover rendering and layout, but not judgment about the wording or flow. The usability protocol (NFR-03) covers first-time users.
+
+## 5. CI evidence
+
+Screenshots of GitHub Actions run #49 ("CI", workflow `.github/workflows/ci.yml`), triggered by the push of commit `cf04418` to `main` (the merge of PR #17). They are stored unchanged in `docs/ci/evidence/`.
+
+![CI run #49: status Success, three jobs passed, unit and route test coverage](ci/evidence/ci_run49_main_cf04418_summary.png)
+
+*`ci_run49_main_cf04418_summary.png`:* the run finished with status **Success**. All three jobs passed: "Unit and route tests" (37 s), "Live MySQL tests (isolated test database)" (59 s) and "Build and verify Docker deployment (HTTPS proxy)" (1 m 23 s). The job summary of "Unit and route tests" shows the `pytest-cov` table for `src/controllers` and `src/repositories`: 796 statements, 60 missed, **92%**. The job log of this run reports 667 passed, 5 skipped, and "Required test coverage of 80% reached. Total coverage: 92.46%". The coverage of the Live MySQL job (96%) is shown in the next screenshot.
+
+![CI run #49: Live MySQL job coverage and annotations](ci/evidence/ci_run49_main_cf04418_mysql_coverage.png)
+
+*`ci_run49_main_cf04418_mysql_coverage.png`:* the end of the unit-test table (TOTAL 92%), then the job summary of "Live MySQL tests (isolated test database)". That job runs the full suite, including the live MySQL tests, against an isolated MySQL test database. Its `pytest-cov` table for the same modules shows 796 statements, 33 missed, **96%**; its log reports 672 passed and a total coverage of 95.85%. The three annotations are warnings, one per job, that GitHub runs `actions/checkout@v4` and `actions/setup-python@v5` on Node.js 24 because Node.js 20 is deprecated. They are not failures: every job passed.
+
+The coverage figures cover controllers and repositories only, not all of `src/`. The screenshots show the state of commit `cf04418`. The commit that added this section changed only documentation; it and any later commits are checked by their own CI runs.
