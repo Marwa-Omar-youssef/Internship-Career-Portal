@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ICP Final Project Report – CSAI 203 Phase 5</title>
+<!--
+  Source of FinalReport.pdf (repository root). Rebuild the PDF with:
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+      --no-pdf-header-footer --print-to-pdf=FinalReport.pdf docs/final_report/FinalReport.html
+  Boxes marked "TEAM TO WRITE" must be completed by the team in their own words
+  (course academic-integrity rules) and the PDF rebuilt before submission.
+-->
+<style>
+  @page { size: A4; margin: 18mm 18mm 18mm 18mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.38; color: #111; }
+  h1 { font-size: 19pt; margin: 0 0 4px; }
+  h2 { font-size: 13.5pt; margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1.5px solid #1d5f7a; color: #12465a; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 11px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 6px; }
+  ul, ol { margin: 3px 0 6px; padding-left: 20px; }
+  li { margin: 1px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 5px 0 8px; font-size: 9pt; break-inside: auto; }
+  th, td { border: 1px solid #9aa7ad; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #e4eef2; }
+  tr { break-inside: avoid; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8.6pt; background: #f2f4f5; padding: 0 2px; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 8.4pt; background: #f2f4f5; padding: 6px 8px; margin: 4px 0 8px; white-space: pre-wrap; break-inside: avoid; }
+  .cover { break-after: page; text-align: center; padding-top: 40mm; font-size: 13pt; line-height: 1.6; }
+  .cover .inst { font-size: 13pt; }
+  .cover .course { margin-top: 12mm; font-size: 14pt; font-weight: bold; }
+  .cover h1 { margin-top: 22mm; font-size: 24pt; }
+  .cover .title { font-size: 16pt; margin-bottom: 18mm; }
+  .cover table { width: auto; margin: 3mm auto; font-size: 12pt; }
+  .cover td { border: none; padding: 1px 10px; text-align: left; }
+  .team { background: #fff4c2; border: 1.5px dashed #b58900; padding: 6px 9px; margin: 6px 0 8px; break-inside: avoid; }
+  .team b:first-child { color: #7a5c00; }
+  .ok { color: #0b6b2f; font-weight: bold; }
+  .warn { color: #9a5b00; font-weight: bold; }
+  .bad { color: #a11d1d; font-weight: bold; }
+  .small { font-size: 8.8pt; }
+  .shots { break-inside: avoid; display: flex; gap: 8px; justify-content: space-between; }
+  .shots figure { margin: 0; text-align: center; font-size: 8.5pt; width: 32%; }
+  .shots img { width: 100%; height: 100mm; object-fit: cover; object-position: top; border: 1px solid #9aa7ad; }
+  .page-break { break-before: page; }
+  svg text { font-family: Arial, Helvetica, sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="inst">Zewail City of Science, Technology and Innovation<br>University of Science and Technology<br>School of Computational Sciences and Artificial Intelligence</div>
+  <div class="course">CSAI 203 - Fall 2026<br>Introduction to Software Engineering</div>
+  <h1>Internship &amp; Career Portal</h1>
+  <div class="title">Final Project Report (Phase 5): Testing &amp; NFR Verification, User Documentation and Technical Documentation</div>
+  <div><b>Team Number:</b> <span class="team" style="display:inline;padding:1px 6px"><b>TEAM TO WRITE:</b> team number</span></div>
+  <div style="margin-top:4mm"><b>Team Members:</b></div>
+  <table>
+    <tr><td>Marwa Omar Youssef</td><td>202401652</td></tr>
+    <tr><td>Sarah Hossam Ahmed</td><td>202402219</td></tr>
+    <tr><td>Maryam Hamdy Seddek</td><td>202401754</td></tr>
+  </table>
+  <div style="margin-top:4mm"><b>Representative Contact info:</b><br>s-marwa.youssef@zewailcity.edu.eg</div>
+  <div style="margin-top:10mm">December 2026</div>
+  <div style="margin-top:6mm;font-size:10pt">Repository: github.com/Marwa-Omar-youssef/Internship-Career-Portal</div>
+</div>
+
+<div class="team"><b>TEAM TO WRITE — before submission:</b> read this report, reword anything that does not reflect your own understanding, and complete every yellow box. Then rebuild the PDF (command in the HTML source) and delete this note.</div>
+
+<h2>1. Overview</h2>
+<p>ICP is a Flask web application, backed by MySQL, that connects university students and recent graduates with recruiters offering internships and entry-level jobs. It implements the 20 functional requirements (FR-01 to FR-20) and 6 non-functional requirements (NFR-01 to NFR-06) of our SRS, using the Model–View–Controller architecture of our Design Document.</p>
+<p>It runs in Docker (app, MySQL 8.0 and an optional HTTPS proxy), and GitHub Actions tests it on every push and pull request. This report summarises how the system was verified (section 2), how to install and use it (section 3) and how it is built (section 4).</p>
+
+<h2>2. Testing &amp; verification summary</h2>
+<h3>2.1 Automated testing process</h3>
+<table>
+  <tr><th>Layer</th><th>Location</th><th>Size</th><th>Result (2026-12-18)</th></tr>
+  <tr><td>Unit &amp; route tests (pytest, Flask test client, database replaced by fakes)</td><td><code>tests/test_*.py</code></td><td>483 tests in 24 files</td><td><span class="ok">480 passed</span>, 3 skipped (the opt-in live tests below)</td></tr>
+  <tr><td>Live MySQL tests on an isolated <code>_test</code> database</td><td><code>tests/test_mysql_*.py</code></td><td>3 tests; the FR probe has 113 checks</td><td><span class="ok">3 passed</span>, also on a freshly created database</td></tr>
+  <tr><td>End-to-end HTTP journey against the Docker deployment</td><td><code>tests/e2e/http_journey.py</code></td><td>31 + 3 checks</td><td><span class="ok">34/34 passed</span> over HTTPS, including after a full restart</td></tr>
+  <tr><td>NFR checks: load, HTTPS, browsers / 360 px</td><td><code>tests/nfr/</code></td><td>3 scripts</td><td>See 2.3</td></tr>
+  <tr><td>Continuous integration</td><td><code>.github/workflows/ci.yml</code></td><td>3 jobs on every push and PR</td><td>Runs all of the above automatically except the browser checks</td></tr>
+</table>
+<p>Statement coverage of <code>src/</code> by the unit suite alone is <b>93%</b> (1,110 statements, 74 missed; <code>coverage.py</code>). The least-covered module is the skill-gap controller at 46%; the live FR probe and the end-to-end journey exercise it.</p>
+<p>Each functional requirement is tested at three levels:</p>
+<ul>
+  <li>unit tests of its model and route;</li>
+  <li>at least one live MySQL check in the 113-check FR probe;</li>
+  <li>for the main workflows, a step in the end-to-end journey.</li>
+</ul>
+<p>The access-control matrix (<code>tests/test_nfr_security.py</code>) checks every route for anonymous users, students and recruiters, so a new route cannot be added without an access rule.</p>
+
+<h3>2.2 Functional requirement coverage</h3>
+<table class="small">
+  <tr><th>FR</th><th>Requirement</th><th>Controller → model</th><th>Main evidence</th></tr>
+  <tr><td>01</td><td>Registration</td><td>auth → user</td><td>test_user_registration, test_sarah_phase5, probe</td></tr>
+  <tr><td>02</td><td>Login / logout</td><td>auth → user</td><td>test_auth, test_nfr_security, journey</td></tr>
+  <tr><td>03</td><td>Student profile</td><td>profile → student, skill</td><td>test_profiles, test_profile_transactions, probe</td></tr>
+  <tr><td>04</td><td>Recruiter profile</td><td>profile → recruiter</td><td>test_profiles, test_recruiter_dashboard, probe</td></tr>
+  <tr><td>05</td><td>Create / edit / publish / close listings</td><td>listing → job_listing</td><td>test_listing_workflow, test_phase5_final_fixes, journey</td></tr>
+  <tr><td>06</td><td>Browse and search</td><td>opportunity → job_listing</td><td>test_maryam_phase5, test_student_opportunities, journey</td></tr>
+  <tr><td>07</td><td>Filter and sort</td><td>opportunity → job_listing</td><td>test_member2, test_maryam_phase5, journey</td></tr>
+  <tr><td>08</td><td>Submit application</td><td>application → application</td><td>test_phase5_merge_regressions, probe, journey</td></tr>
+  <tr><td>09</td><td>Résumé upload / management</td><td>profile, application → resume</td><td>test_resume_view, test_phase5_final_fixes, journey</td></tr>
+  <tr><td>10</td><td>Track application status</td><td>application → application</td><td>test_phase5_fr_fixes, journey</td></tr>
+  <tr><td>11</td><td>View applicants and résumés</td><td>applicant → application, resume</td><td>test_marwa_phase5, journey</td></tr>
+  <tr><td>12</td><td>Application decisions</td><td>applicant → application</td><td>test_marwa_phase5, test_status_workflow, probe</td></tr>
+  <tr><td>13</td><td>Schedule interviews</td><td>interview → interview</td><td>test_marwa_phase5, probe, journey</td></tr>
+  <tr><td>14</td><td>In-app notifications</td><td>notification → notification</td><td>probe, journey</td></tr>
+  <tr><td>15</td><td>Favorites</td><td>opportunity → favorite</td><td>test_phase5_fr_fixes, journey</td></tr>
+  <tr><td>16</td><td>Skill-gap analysis</td><td>skill_gap → job_listing, student</td><td>probe, journey</td></tr>
+  <tr><td>17</td><td>Shortlisting board</td><td>applicant → application</td><td>test_marwa_phase5, journey</td></tr>
+  <tr><td>18</td><td>Withdraw application</td><td>application → application</td><td>test_business_rules, probe</td></tr>
+  <tr><td>19</td><td>Evaluation notes and feedback</td><td>applicant → evaluation_note, application</td><td>test_marwa_phase5, journey</td></tr>
+  <tr><td>20</td><td>Opportunity details</td><td>opportunity → job_listing</td><td>test_phase5_fr_fixes, journey</td></tr>
+</table>
+
+<h3>2.3 Non-functional requirement verification</h3>
+<table class="small">
+  <tr><th>NFR</th><th>How it was tested</th><th>Measured result</th><th>Status</th></tr>
+  <tr><td>01 Performance: ≥ 95% of requests within 3 s at 20 concurrent users</td><td><code>nfr01_load_test.py</code>: 20 users log in, then load 8 pages 15 times through the HTTPS proxy</td><td>2,440 requests, 0 errors; median 35 ms, p95 67 ms, max 512 ms; 100% within 3 s</td><td class="ok">Met</td></tr>
+  <tr><td>02 Security: salted hashing, role-based authorization, HTTPS</td><td>95 security tests; <code>nfr02_https_check.py</code>; cross-role checks in the journey</td><td>Salted scrypt hashes; every route covered by the access matrix; HTTPS check 10/10: certificate verified, HTTP→HTTPS 308, HSTS, Secure + HttpOnly cookie, TLS 1.3, app port not exposed</td><td class="ok">Met</td></tr>
+  <tr><td>03 Usability: ≥ 4/5 first-time students apply; ≥ 4/5 first-time recruiters publish, unaided</td><td>Moderated sessions, <code>docs/nfr/nfr03_usability_protocol.md</code></td><td><div class="team"><b>TEAM TO WRITE:</b> number of students out of 5 and recruiters out of 5 who succeeded unaided; median times; main problems seen. Use only real sessions.</div></td><td class="warn">Pending sessions</td></tr>
+  <tr><td>04 Data integrity</td><td>UNIQUE constraints, foreign keys, transition rules; live probe</td><td>Duplicate applications and favorites rejected; invalid status and listing transitions rejected; résumé references kept (113/113 probe checks)</td><td class="ok">Met</td></tr>
+  <tr><td>05 Compatibility: Chrome, Firefox, Edge, Safari; ≥ 360 px without horizontal overflow</td><td><code>nfr05_browser_check.py</code> (Playwright): 18 pages at 360 × 800 plus 4 at 1280 × 800, per browser</td><td>Chrome 159: 22/22; Firefox 162: 22/22. No overflow, no JavaScript errors. <span class="warn">Safari 26 and Edge: not yet run</span></td><td class="warn">Partly met</td></tr>
+  <tr><td>06 Maintainability: MVC separation</td><td><code>test_architecture.py</code> (57 checks)</td><td>No SQL or database access outside models; no exceptions</td><td class="ok">Met</td></tr>
+</table>
+<div class="team"><b>TEAM TO WRITE (NFR-05):</b> after enabling Safari &gt; Settings &gt; Developer &gt; "Allow remote automation", run <code>tests/nfr/nfr05_safari_check.py</code>. Install Edge and run <code>nfr05_browser_check.py --browsers msedge</code>, then record both results here.</div>
+
+<h3>2.4 Manual testing</h3>
+<div class="team"><b>TEAM TO WRITE:</b> describe your own manual testing:
+  <ul>
+    <li>who tested which pages and flows, and on which devices or browsers;</li>
+    <li>what you found and what was changed as a result.</li>
+  </ul>
+</div>
+
+<h3>2.5 Defects found and fixed during Phase 5</h3>
+<p>Each defect below now has a regression test.</p>
+<ul class="small">
+  <li><b>Favorites (FR-15):</b> every favorite showed as "Closed or expired". Also, favoriting a missing listing caused an HTTP 500.</li>
+  <li><b>Listings (FR-05):</b> closed listings could be edited or republished, and a published listing could be set back to Draft.</li>
+  <li><b>FR-10 and FR-20:</b> the "last updated" date and the company contact were not shown.</li>
+  <li><b>Merge problems:</b> the listing details page lost its markup, and one upload route skipped the PDF check.</li>
+  <li><b>Résumé upload (FR-09):</b> the route had no form.</li>
+  <li><b>Database pool:</b> more simultaneous requests than pooled connections caused HTTP 500 errors (15 of 20 concurrent logins on the development server). Requests now wait for a free connection. Re-test: 40 users, 0 errors.</li>
+</ul>
+
+<h2>3. User documentation</h2>
+<h3>3.1 Prerequisites</h3>
+<p>Choose one of two routes:</p>
+<ul>
+  <li><b>Docker:</b> Docker Desktop or Docker Engine with Compose v2.24 or newer.</li>
+  <li><b>Local:</b> Python 3.12 and MySQL 8.0.</li>
+</ul>
+<p>A current Chrome, Firefox, Edge or Safari is needed to use the portal.</p>
+<h3>3.2 Installation and running</h3>
+<pre># 1. Configuration: copy the template, then set SECRET_KEY (32+ random characters),
+#    MYSQL_ROOT_PASSWORD and MYSQL_APP_PASSWORD; ICP_LOAD_DEMO_DATA=true for demo accounts
+cp .env.example .env
+# 2a. Start app + MySQL                       → http://localhost:8000
+docker compose up -d --build
+# 2b. Or with the HTTPS proxy (NFR-02)          → https://localhost:8443
+docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
+docker compose ps                  # wait until every service is "healthy"
+docker compose down                # stop, keep data   (down -v also deletes the data)
+
+# Local (no Docker): create the test database, then run Flask   → http://127.0.0.1:5000
+python -m venv .venv &amp;&amp; . .venv/bin/activate &amp;&amp; pip install -r requirements.txt
+sed 's/internship_career_portal/internship_career_portal_test/g' deployment/db/schema.sql | mysql -uroot -p
+mysql -uroot -p internship_career_portal_test &lt; deployment/db/seed.sql
+APP_ENV=development python -m src.app
+# Tests
+APP_ENV=development pytest -q</pre>
+<p>Demo accounts (with demo data loaded): student <code>student.amira@example.test</code> / <code>StudentTest123!</code>, recruiter <code>recruiter.nour@example.test</code> / <code>RecruiterTest123!</code>.</p>
+<h3>3.3 End-user guide</h3>
+<p><b>Students</b></p>
+<ol>
+  <li>Register as a Student, log in, and complete <i>My profile</i>: university, major, graduation year, interests and skills.</li>
+  <li>Upload a PDF résumé (up to 5 MB) on <i>My profile</i> or <i>My applications</i>.</li>
+  <li>On <i>Opportunities</i>, search by keyword; filter by type, location and work mode; sort by newest, oldest or deadline. <i>Save favorite</i> adds a listing to <i>Favorites</i>.</li>
+  <li>Open a listing for its details and company contact. <i>Analyze skill gap</i> compares its required skills with yours.</li>
+  <li><i>Apply</i>, choose a résumé and confirm. <i>My applications</i> shows each status, interview details and recruiter feedback.</li>
+  <li>You can <i>Withdraw</i> while an application is Submitted or Under Review.</li>
+  <li><i>Notifications</i> lists every status change and interview.</li>
+</ol>
+<p><b>Recruiters</b></p>
+<ol>
+  <li>Register as a Recruiter and complete <i>Company profile</i>.</li>
+  <li>Under <i>My listings → Create Listing</i>, fill in the details and required skills, then <i>Save as Draft</i> or <i>Save and Publish</i>.</li>
+  <li>A published listing can be edited but not returned to draft. <i>Close</i> removes it from search for good.</li>
+  <li><i>Applicants</i> opens the shortlisting board (New Applicants, Under Evaluation, Shortlisted, Final Candidates).</li>
+  <li>Open an applicant to see their profile and résumé. From there you can:
+    <ul>
+      <li>change the status (Under Review → Shortlisted → Accepted or Rejected);</li>
+      <li>move the applicant between groups;</li>
+      <li>add private notes and feedback the student can see;</li>
+      <li>schedule an interview, which sets the status to Interview Scheduled.</li>
+    </ul>
+    The student is notified of every change.</li>
+</ol>
+<p class="small">The full guide is in <code>docs/user_guide.md</code>.</p>
+
+<h2>4. Technical documentation</h2>
+<h3>4.1 High-level architecture</h3>
+<svg viewBox="0 0 680 150" width="100%" height="150" role="img" aria-label="Architecture: browser, Caddy TLS proxy, gunicorn Flask app with controllers, models and views, MySQL, volumes">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#12465a"/></marker></defs>
+  <g font-size="11" fill="#111">
+    <rect x="5" y="50" width="90" height="46" rx="6" fill="#e4eef2" stroke="#12465a"/><text x="50" y="70" text-anchor="middle">Browser</text><text x="50" y="86" text-anchor="middle" font-size="9">HTML forms</text>
+    <rect x="125" y="50" width="105" height="46" rx="6" fill="#e4eef2" stroke="#12465a"/><text x="177" y="70" text-anchor="middle">Caddy proxy</text><text x="177" y="86" text-anchor="middle" font-size="9">TLS, HTTP→HTTPS</text>
+    <rect x="260" y="8" width="270" height="134" rx="6" fill="#f7fbfc" stroke="#12465a"/><text x="395" y="24" text-anchor="middle" font-weight="bold">app container: gunicorn + Flask</text>
+    <rect x="272" y="34" width="246" height="24" fill="#fff" stroke="#9aa7ad"/><text x="395" y="50" text-anchor="middle" font-size="10">Controllers (11 blueprints) + role guard, CSRF</text>
+    <rect x="272" y="64" width="118" height="34" fill="#fff" stroke="#9aa7ad"/><text x="331" y="79" text-anchor="middle" font-size="10">Views</text><text x="331" y="92" text-anchor="middle" font-size="9">Jinja2 templates</text>
+    <rect x="400" y="64" width="118" height="34" fill="#fff" stroke="#9aa7ad"/><text x="459" y="79" text-anchor="middle" font-size="10">Models (11)</text><text x="459" y="92" text-anchor="middle" font-size="9">all SQL, rules</text>
+    <rect x="272" y="104" width="246" height="28" fill="#fff" stroke="#9aa7ad"/><text x="395" y="122" text-anchor="middle" font-size="10">core: DB pool singleton, business rules, security</text>
+    <rect x="560" y="22" width="112" height="46" rx="6" fill="#e4eef2" stroke="#12465a"/><text x="616" y="42" text-anchor="middle">MySQL 8.0</text><text x="616" y="58" text-anchor="middle" font-size="9">13 tables (InnoDB)</text>
+    <rect x="560" y="86" width="112" height="46" rx="6" fill="#e4eef2" stroke="#12465a"/><text x="616" y="106" text-anchor="middle">Volumes</text><text x="616" y="122" text-anchor="middle" font-size="9">mysql-data, résumés</text>
+  </g>
+  <g stroke="#12465a" stroke-width="1.4" marker-end="url(#a)"><line x1="95" y1="73" x2="123" y2="73"/><line x1="230" y1="73" x2="258" y2="73"/><line x1="530" y1="50" x2="558" y2="46"/><line x1="530" y1="112" x2="558" y2="110"/></g>
+</svg>
+<p>Each request is handled in four steps:</p>
+<ol>
+  <li>A central <code>before_request</code> guard checks the session, the role and the CSRF token.</li>
+  <li>The controller validates the form input and calls model methods.</li>
+  <li>Models run parameterised SQL through the pooled <code>Database</code> singleton. Multi-step writes run in one transaction, locking rows with <code>SELECT … FOR UPDATE</code>.</li>
+  <li>The controller renders a Jinja2 view, or redirects after a POST.</li>
+</ol>
+<p>Business rules such as status transitions are pure functions in <code>src/core/business_rules.py</code>. Résumé PDFs are stored on a volume under random file names, and the database holds only their paths.</p>
+
+<h3>4.2 MVC codebase structure</h3>
+<table class="small">
+  <tr><th>Layer</th><th>Location</th><th>Contents</th></tr>
+  <tr><td>Controllers</td><td><code>src/controllers/</code></td><td>auth, profile, student, recruiter, opportunity, application, skill_gap, listing, applicant, interview, notification</td></tr>
+  <tr><td>Models</td><td><code>src/models/</code></td><td>user, student, recruiter, skill, resume, job_listing, application, favorite, interview, evaluation_note, notification</td></tr>
+  <tr><td>Views</td><td><code>src/templates/</code>, <code>src/static/</code></td><td>Jinja2 pages per feature folder, one responsive stylesheet, small confirmation script</td></tr>
+  <tr><td>Core</td><td><code>src/core/</code></td><td><code>db_singleton.py</code> (connection pool), <code>business_rules.py</code>, <code>security.py</code> (CSRF, password hashing)</td></tr>
+  <tr><td>App factory</td><td><code>src/app.py</code>, <code>src/config.py</code></td><td>Blueprint registration, role guard, security headers, proxy support; configuration from environment variables</td></tr>
+</table>
+
+<h3>4.3 HTTP endpoints</h3>
+<p>The app has 28 server-rendered routes; <code>docs/api_endpoints.md</code> gives every method, path, access rule and form field.</p>
+<table class="small">
+  <tr><th>Area</th><th>Routes</th></tr>
+  <tr><td>Public</td><td><code>GET,POST /register</code> · <code>GET,POST /login</code> · <code>POST /logout</code></td></tr>
+  <tr><td>Both roles</td><td><code>GET /notifications</code> · <code>POST /notifications/&lt;id&gt;/read</code> · <code>GET /resume/&lt;id&gt;</code> (owner or receiving recruiter only)</td></tr>
+  <tr><td>Student</td><td><code>/student</code> · <code>/student/profile</code> · <code>/opportunities</code> (q, type, location, work_mode, sort) · <code>/opportunities/&lt;id&gt;</code> · <code>…/favorite</code> · <code>/favorites</code> · <code>…/skill-gap</code> · <code>…/apply</code> · <code>/my-applications</code> · <code>/my-applications/resume</code> · <code>/my-applications/&lt;id&gt;/withdraw</code></td></tr>
+  <tr><td>Recruiter</td><td><code>/recruiter</code> · <code>/recruiter/profile</code> · <code>/recruiter/listings</code> · <code>…/new</code> · <code>…/&lt;id&gt;/edit</code> · <code>…/&lt;id&gt;/close</code> · <code>/recruiter/applicants/&lt;listing_id&gt;</code> · <code>/recruiter/applications/&lt;id&gt;</code> · <code>…/interview</code></td></tr>
+</table>
+<p>Error responses:</p>
+<ul>
+  <li>A POST without a valid CSRF token answers 400.</li>
+  <li>Other users' records answer 404.</li>
+  <li>Wrong-role pages redirect to the user's own dashboard.</li>
+</ul>
+
+<h3>4.4 Database schema</h3>
+<p>The database is MySQL 8.0 with InnoDB and utf8mb4. <code>deployment/db/schema.sql</code> defines 13 tables, and <code>seed.sql</code> holds the demo data.</p>
+<table class="small">
+  <tr><th>Table</th><th>Key columns and constraints</th></tr>
+  <tr><td>users</td><td>user_id PK, email UNIQUE, password_hash, role ENUM(Student, Recruiter)</td></tr>
+  <tr><td>students / recruiters</td><td>1:1 with users (user_id UNIQUE FK, cascade); student academic fields / company fields</td></tr>
+  <tr><td>skills, student_skills, listing_skills</td><td>skill_name UNIQUE; two many-to-many link tables with composite primary keys</td></tr>
+  <tr><td>job_listings</td><td>recruiter_id FK; type, work_mode and status ENUMs (Draft, Published, Closed); deadline, published_at; indexes on status, deadline, type, location</td></tr>
+  <tr><td>resumes</td><td>student_id FK (restrict), file_name, file_path, uploaded_at</td></tr>
+  <tr><td>applications</td><td>student_id, listing_id, resume_id FKs (restrict); <b>UNIQUE(student_id, listing_id)</b>; status ENUM (7 values); review_group ENUM (4 values); student_feedback; submitted_at, last_updated_at</td></tr>
+  <tr><td>favorites</td><td><b>UNIQUE(student_id, listing_id)</b>, saved_at</td></tr>
+  <tr><td>interviews</td><td>application_id UNIQUE FK (one interview per application), date_time, format, location_or_link</td></tr>
+  <tr><td>evaluation_notes</td><td>application_id FK, recruiter_id FK, content (private to recruiters)</td></tr>
+  <tr><td>notifications</td><td>user_id FK, message, is_read; index (user_id, is_read)</td></tr>
+</table>
+
+<h3>4.5 Deployment and configuration</h3>
+<ul>
+  <li><b>App image</b> (<code>Dockerfile</code>): Python 3.12-slim with gunicorn (2 workers × 4 threads). It runs as an unprivileged user and has a health check on <code>/login</code>. The image contains no secrets.</li>
+  <li><b>Compose stack</b> (<code>docker-compose.yml</code>):
+    <ul>
+      <li>MySQL is health-checked, and the app starts only when MySQL is healthy.</li>
+      <li>The first start creates the schema and skills (<code>deployment/docker/mysql-init</code>).</li>
+      <li>Named volumes keep the data; persistence across a restart was verified.</li>
+      <li>MySQL is not exposed to the host, and the app connects with an account limited to its own database.</li>
+    </ul>
+  </li>
+  <li><b>HTTPS</b> (<code>docker-compose.tls.yml</code>): adds a Caddy proxy and enables secure cookies, proxy-header trust and HSTS.</li>
+  <li><b>Configuration</b> comes only from environment variables (see <code>.env.example</code>). The app refuses to start in production without a strong <code>SECRET_KEY</code>.</li>
+  <li><b>CI</b>: GitHub Actions runs unit tests, live MySQL tests, the Docker build, HTTPS, the end-to-end journey, restart persistence and the load test.</li>
+</ul>
+
+<h3>4.6 Assumptions and constraints</h3>
+<ul>
+  <li>Two roles only, Student and Recruiter, matching the SRS scope. There is no administrator, e-mail or external job feed.</li>
+  <li>Notifications are in-app only. Résumés are PDFs of up to 5 MB, checked for a valid, readable structure.</li>
+  <li>Listings follow Draft → Published → Closed, and Closed is final. Applications follow the transition table in <code>business_rules.py</code>.</li>
+  <li>The local HTTPS certificate comes from Caddy's private CA. A public deployment needs a DNS name for a publicly trusted certificate.</li>
+  <li>Performance was measured on one machine, with the load generator, app, database and proxy together.</li>
+</ul>
+
+<h2>5. Team contributions</h2>
+<div class="team"><b>TEAM TO WRITE:</b> for each member, describe in your own words:
+  <ul>
+    <li>the FRs, files and tests you owned;</li>
+    <li>your branches and pull requests;</li>
+    <li>your part in integration and Phase 5 testing.</li>
+  </ul>
+  Add a short reflection on what went well and what you would change.
+</div>
+
+<h2>Appendix A. Evidence files</h2>
+<table class="small">
+  <tr><th>Evidence</th><th>Path</th></tr>
+  <tr><td>NFR summary with commands</td><td><code>docs/nfr/README.md</code></td></tr>
+  <tr><td>NFR-01 results</td><td><code>docs/nfr/evidence/nfr01_results.json</code></td></tr>
+  <tr><td>NFR-02 HTTPS results</td><td><code>docs/nfr/evidence/nfr02_https_results.json</code></td></tr>
+  <tr><td>NFR-03 protocol and results template</td><td><code>docs/nfr/nfr03_usability_protocol.md</code>, <code>nfr03_results_template.csv</code></td></tr>
+  <tr><td>NFR-05 results and 44 screenshots</td><td><code>docs/nfr/evidence/nfr05/</code></td></tr>
+  <tr><td>Testing guide, endpoint reference, user guide</td><td><code>docs/testing.md</code>, <code>docs/api_endpoints.md</code>, <code>docs/user_guide.md</code></td></tr>
+  <tr><td>Phase 5 integration and FR audit</td><td><code>docs/phase5_audit.md</code></td></tr>
+</table>
+
+<h2>Appendix B. Screenshots at 360 px (Chrome 159)</h2>
+<div class="shots">
+  <figure><img src="../nfr/evidence/nfr05/chrome_360_student-opportunities.jpg" alt="Opportunities at 360 px"><figcaption>Opportunities (FR-06, FR-07)</figcaption></figure>
+  <figure><img src="../nfr/evidence/nfr05/chrome_360_student-my-applications.jpg" alt="My applications at 360 px"><figcaption>My applications (FR-09, FR-10)</figcaption></figure>
+  <figure><img src="../nfr/evidence/nfr05/chrome_360_recruiter-board.jpg" alt="Applicant board at 360 px"><figcaption>Shortlisting board (FR-11, FR-17)</figcaption></figure>
+</div>
+
+</body>
+</html>

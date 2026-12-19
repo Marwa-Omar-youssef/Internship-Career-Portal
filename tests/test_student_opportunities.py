@@ -54,7 +54,7 @@ def test_opportunity_search_combines_filters_and_sort(monkeypatch):
         seen.update(sql=sql, params=params)
         return []
 
-    monkeypatch.setattr('src.models.job_listing.query', query)
+    monkeypatch.setattr('src.repositories.job_listing_repository.query', query)
     JobListing.search({
         'q': 'python', 'type': 'Internship', 'location': 'Cairo',
         'work_mode': 'Remote', 'sort': 'deadline',
@@ -70,14 +70,14 @@ def test_opportunity_search_combines_filters_and_sort(monkeypatch):
 
 def test_invalid_sort_uses_newest_publication_order(monkeypatch):
     seen = {}
-    monkeypatch.setattr('src.models.job_listing.query', lambda sql, params, **kwargs: seen.update(sql=sql) or [])
+    monkeypatch.setattr('src.repositories.job_listing_repository.query', lambda sql, params, **kwargs: seen.update(sql=sql) or [])
     JobListing.search({'sort': 'unexpected'})
     assert 'ORDER BY j.published_at DESC' in seen['sql']
 
 
 def test_oldest_sort_uses_publication_date_ascending(monkeypatch):
     seen = {}
-    monkeypatch.setattr('src.models.job_listing.query', lambda sql, params, **kwargs: seen.update(sql=sql) or [])
+    monkeypatch.setattr('src.repositories.job_listing_repository.query', lambda sql, params, **kwargs: seen.update(sql=sql) or [])
     JobListing.search({'sort': 'oldest'})
     assert 'ORDER BY j.published_at ASC' in seen['sql']
 
@@ -196,12 +196,14 @@ def test_application_model_persists_student_listing_resume_and_notifies_recruite
         def __init__(self):
             self.statements = []
             self.lastrowid = 61
+            # Listing/résumé check finds recruiter 55; duplicate check finds nothing.
+            self.rows = [(55,), None]
 
         def execute(self, sql, params):
             self.statements.append((sql, params))
 
         def fetchone(self):
-            return (55,)
+            return self.rows.pop(0)
 
         def close(self):
             pass
@@ -227,11 +229,12 @@ def test_application_model_persists_student_listing_resume_and_notifies_recruite
     monkeypatch.setattr(Database, 'get_connection', staticmethod(lambda: connection))
     assert Application.submit(4, 8, 9) == 61
     assert connection.cur.statements[0][1] == (9, 4, 8)
-    assert connection.cur.statements[1] == (
+    assert connection.cur.statements[1][1] == (4, 8)  # duplicate-application check
+    assert connection.cur.statements[2] == (
         'INSERT INTO applications (student_id,listing_id,resume_id) VALUES (%s,%s,%s)',
         (4, 8, 9),
     )
-    assert connection.cur.statements[2][1][1] == 55
+    assert connection.cur.statements[3][1][1] == 55
     assert connection.committed
 
 

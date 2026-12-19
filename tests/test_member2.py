@@ -32,21 +32,21 @@ def test_over_5mb_rejected():
 
 
 # ---------- FR-06 / FR-07: search, filter, sort ----------
-@patch("src.models.job_listing.query")
+@patch("src.repositories.job_listing_repository.query")
 def test_search_keyword(mock_q):
     JobListing.search({"q": "python"})
     sql, args = mock_q.call_args[0][0], mock_q.call_args[0][1]
     assert "LIKE" in sql and args == ("%python%",) * 5
     assert "j.status='Published'" in sql
 
-@patch("src.models.job_listing.query")
+@patch("src.repositories.job_listing_repository.query")
 def test_filters(mock_q):
     JobListing.search({"type": "Internship", "location": "Cairo", "work_mode": "Remote"})
     sql, args = mock_q.call_args[0][0], mock_q.call_args[0][1]
     assert "j.opportunity_type=%s" in sql and "j.work_mode=%s" in sql
     assert args == ("Internship", "Cairo", "Remote")
 
-@patch("src.models.job_listing.query")
+@patch("src.repositories.job_listing_repository.query")
 def test_sort_by_deadline_and_default(mock_q):
     JobListing.search({"sort": "deadline"})
     assert "ORDER BY j.deadline ASC" in mock_q.call_args[0][0]
@@ -67,11 +67,11 @@ def fake_connection(fetch_results):
     return conn
 
 def test_expired_listing_rejected():
-    with patch("src.models.application.Database.get_connection", return_value=fake_connection([None])):
+    with patch("src.core.db_singleton.Database.get_connection", return_value=fake_connection([None])):
         with pytest.raises(ValueError, match="expired"):
             Application.submit(1, 1, 1)
 
 def test_duplicate_application_rejected():
-    with patch("src.models.application.Database.get_connection", return_value=fake_connection([(5,), (1,)])):
+    with patch("src.core.db_singleton.Database.get_connection", return_value=fake_connection([(5,), (1,)])):
         with pytest.raises(ValueError, match="already applied"):
             Application.submit(1, 1, 1)

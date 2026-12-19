@@ -7,8 +7,8 @@ bp=Blueprint('application',__name__)
 @bp.route('/opportunities/<int:listing_id>/apply',methods=['GET','POST'])
 def apply(listing_id):
     student=Student.by_user(session['user_id']); listing=JobListing.get(listing_id)
-    if not listing or listing['status']!='Published': abort(404)
-    if Application.deadline_passed(listing['deadline']): flash('The deadline for this opportunity has passed.','error'); return redirect(url_for('opportunity.details',listing_id=listing_id))
+    # Only published listings whose deadline has not passed accept applications (FR-05, FR-08).
+    if not listing or listing['status']!='Published' or Application.deadline_passed(listing['deadline']): abort(404)
     resumes=Student.resumes(student['student_id'])
     if not resumes: flash('Upload a PDF résumé before applying.','error'); return redirect(url_for('application.mine'))
     if Application.exists(student['student_id'],listing_id): flash('You have already applied to this opportunity.','error'); return redirect(url_for('opportunity.details',listing_id=listing_id))
@@ -28,11 +28,16 @@ def mine():
 def upload_resume():
     if session.get('role')!='Student': abort(403)
     student=Student.by_user(session['user_id']); upload=request.files.get('resume')
-    ok,err=Resume.validate_pdf(upload)
+    ok,err=Resume.check_upload(upload)
     if not ok: flash(err,'error')
     else:
-        original,path=Resume.store(upload,current_app.config['UPLOAD_FOLDER'])
-        Student.add_resume(student['student_id'],original,path); flash('Résumé uploaded.','success')
+        path=None
+        try:
+            original,path=Resume.store(upload,current_app.config['UPLOAD_FOLDER'])
+            Student.add_resume(student['student_id'],original,path); flash('Résumé uploaded.','success')
+        except Exception:
+            Resume.discard(path)
+            flash('The résumé could not be saved. Please try again.','error')
     return redirect(url_for('application.mine'))
 @bp.post('/my-applications/<int:application_id>/withdraw')
 def withdraw(application_id):

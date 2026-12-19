@@ -2,7 +2,9 @@ from functools import wraps
 from datetime import date
 from flask import Flask,session,redirect,url_for,request,flash
 from werkzeug.middleware.proxy_fix import ProxyFix
-from src.config import Config
+import secrets
+
+from src.config import TestingConfig, _validated_secret_key, get_config
 from src.core.security import csrf_token, validate_csrf_request
 from src.controllers.auth_controller import bp as auth_bp
 from src.controllers.profile_controller import bp as profile_bp
@@ -17,9 +19,18 @@ from src.controllers.student_controller import bp as student_bp
 from src.controllers.recruiter_controller import bp as recruiter_bp
 
 
-def create_app(config_class=Config):
+def create_app(config_name=None):
+    """Application Factory: build and return a new, fully configured Flask app.
+
+    config_name is 'development', 'testing' or 'production' (default: APP_ENV).
+    A settings class may be passed instead; the test suite does this.
+    Every call returns an independent app, so tests and the server never share
+    configuration through module-level state.
+    """
+    config_class = config_name if isinstance(config_name, type) else get_config(config_name)
     app=Flask(__name__,template_folder='templates',static_folder='static')
     app.config.from_object(config_class)
+    _check_configuration(app, config_class)
     if app.config.get('TRUST_PROXY'):
         # Exactly one trusted reverse proxy terminates TLS in front of the app (NFR-02).
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1)
@@ -101,6 +112,17 @@ def create_app(config_class=Config):
         return redirect(url_for('student.dashboard' if session['role']=='Student' else 'recruiter.dashboard'))
 
     return app
+
+
+def _check_configuration(app, config_class):
+    """Stop at start-up, not at the first request, when settings are unsafe."""
+    if getattr(config_class, 'REQUIRE_STRONG_SECRET', False):
+        app.config['SECRET_KEY'] = _validated_secret_key(app.config.get('SECRET_KEY'))
+    elif not app.config.get('SECRET_KEY'):
+        app.config['SECRET_KEY'] = secrets.token_hex(32)
+    if issubclass(config_class, TestingConfig) and not str(app.config['DB_NAME']).endswith('_test'):
+        raise RuntimeError('The testing configuration must use a database whose name ends in _test.')
+
 
 app=create_app()
 if __name__=='__main__':

@@ -16,7 +16,7 @@ class FakeCursor:
         self.statements.append((sql, params))
 
     def fetchone(self):
-        return (901,) if self.owner_exists else None
+        return (901, 'Draft') if self.owner_exists else None
 
     def close(self):
         pass

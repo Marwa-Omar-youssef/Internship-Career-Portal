@@ -15,9 +15,9 @@ from src.app import create_app
 from src.core import business_rules
 from src.core.business_rules import APPLICATION_STATUSES, MAX_RECRUITER_TEXT_LENGTH
 from src.core.db_singleton import Database
-from src.models import application as application_module
-from src.models import job_listing as job_listing_module
-from src.models import notification as notification_module
+from src.repositories import application_repository as application_module  # SQL lives in the repository (Bonus 1C)
+from src.repositories import job_listing_repository as job_listing_module
+from src.repositories import notification_repository as notification_module
 from src.models.application import Application
 from src.models.evaluation_note import EvaluationNote
 from src.models.interview import Interview
@@ -642,7 +642,7 @@ def test_review_page_limits_note_and_feedback_length(owned_application):
 
 
 def test_notes_are_read_only_for_the_owning_recruiter(monkeypatch):
-    from src.models import evaluation_note as note_module
+    from src.repositories import evaluation_note_repository as note_module
     calls = []
     monkeypatch.setattr(note_module, 'query', lambda sql, args, **_kw: calls.append((sql, args)) or [])
     monkeypatch.setattr(note_module, 'execute', lambda sql, args: calls.append((sql, args)) or (1, 1))

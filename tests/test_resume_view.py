@@ -139,7 +139,7 @@ def test_missing_resume_file_returns_not_found(monkeypatch, tmp_path):
 
 
 def test_resume_for_recruiter_is_scoped_to_recruiter_owned_applications(monkeypatch):
-    from src.models import resume as resume_model
+    from src.repositories import resume_repository as resume_model  # SQL lives in the repository (Bonus 1C)
 
     seen = {}
 

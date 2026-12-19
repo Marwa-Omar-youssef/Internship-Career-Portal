@@ -21,6 +21,19 @@ APPLICATION_TRANSITIONS = {
     'Interview Scheduled': {'Accepted', 'Rejected'},
 }
 
+# Listing lifecycle (FR-05): a draft may be published or closed; a published
+# listing may be edited and stay published, or be closed; closed is final.
+LISTING_TRANSITIONS = {
+    'Draft': {'Draft', 'Published', 'Closed'},
+    'Published': {'Published', 'Closed'},
+    'Closed': set(),
+}
+
+
+def can_change_listing_status(current, requested):
+    return requested in LISTING_TRANSITIONS.get(current, set())
+
+
 REVIEW_GROUP_ORDER = (
     'New Applicants',
     'Under Evaluation',

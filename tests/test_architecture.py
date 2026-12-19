@@ -1,9 +1,11 @@
 """Maintainability (layered MVC) checks, done by reading the source code.
 
-Rules:
-  * Models hold all SQL; controllers call models and may only open a
-    transaction through Database.transaction() to group several model writes.
-  * Models and core helpers never depend on Flask request state or on controllers.
+Rules (Bonus 1C, Repository Pattern):
+  * Repositories (src/repositories) hold all SQL and résumé file I/O.
+  * Models keep the business rules and call repositories; they never import the
+    database module or contain SQL.
+  * Controllers call models only: no SQL, no Database, no repositories.
+  * Models, repositories and core helpers never depend on Flask request state or on controllers.
   * Only src/core/db_singleton.py opens MySQL connections.
   * Every controller blueprint is registered with the application.
 
@@ -22,6 +24,7 @@ from src.config import Config
 SRC = Path(__file__).resolve().parents[1] / 'src'
 CONTROLLERS = sorted((SRC / 'controllers').glob('*_controller.py'))
 MODELS = sorted(p for p in (SRC / 'models').glob('*.py') if p.name != '__init__.py')
+REPOSITORIES = sorted(p for p in (SRC / 'repositories').glob('*.py') if p.name != '__init__.py')
 CORE = sorted(p for p in (SRC / 'core').glob('*.py') if p.name != '__init__.py')
 
 # Upper-case keywords only (the project's SQL style), so English text such as
@@ -31,11 +34,13 @@ SQL_STATEMENT = re.compile(
     r'|UPDATE\s+\w+[\s\S]*?\sSET\s|DELETE\s+FROM\s+\w+)')
 DB_MODULE = 'src.core.db_singleton'
 
-# file name -> kinds of rule breaks tolerated there (see module docstring).
-CONTROLLER_DB_EXCEPTIONS = {
-    'listing_controller.py': {'db helper', 'sql'},      # close(): UPDATE job_listings (Marwa)
-    'opportunity_controller.py': {'db helper', 'sql'},  # details(): favorites lookup (Maryam)
+# Pure functions a model may import from web libraries: they read no request state.
+MODEL_PURE_HELPERS = {
+    ('werkzeug.utils', 'secure_filename'),  # ResumeFileRepository.save(): safe original file name (FR-09)
 }
+
+# file name -> kinds of rule breaks tolerated there (see module docstring).
+CONTROLLER_DB_EXCEPTIONS = {}
 
 
 def parse(path):
@@ -64,14 +69,15 @@ def controller_db_problems(path):
     tree = parse(path)
     problems = []
     for module, name, line in imported_modules(tree):
-        if module == DB_MODULE and name != 'Database':
-            problems.append(('db helper', f'line {line}: imports {name} from {DB_MODULE}'))
-        driver = module.startswith('mysql') and not module.startswith('mysql.connector.errors')
-        if (module == DB_MODULE and name is None) or driver:
+        if module == DB_MODULE:
+            problems.append(('db helper', f'line {line}: imports {name or module} from {DB_MODULE}'))
+        if module.startswith('src.repositories'):
+            problems.append(('repository', f'line {line}: imports {module}; call a model instead'))
+        if module.startswith('mysql') and not module.startswith('mysql.connector.errors'):
             problems.append(('db helper', f'line {line}: imports {module}'))
     for node in ast.walk(tree):
         if (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
-                and node.value.id == 'Database' and node.attr != 'transaction'):
+                and node.value.id == 'Database'):
             problems.append(('db helper', f'line {node.lineno}: uses Database.{node.attr}'))
     for text, line in string_literals(tree):
         if SQL_STATEMENT.search(text):
@@ -80,7 +86,7 @@ def controller_db_problems(path):
 
 
 @pytest.mark.parametrize('path', CONTROLLERS, ids=lambda p: p.name)
-def test_controllers_leave_sql_to_models(path):
+def test_controllers_leave_storage_to_models(path):
     tolerated = CONTROLLER_DB_EXCEPTIONS.get(path.name, set())
 
     problems = [text for kind, text in controller_db_problems(path) if kind not in tolerated]
@@ -93,14 +99,47 @@ def test_listed_exceptions_still_refer_to_existing_controllers():
     assert set(CONTROLLER_DB_EXCEPTIONS) <= names
 
 
-@pytest.mark.parametrize('path', MODELS + CORE, ids=lambda p: f'{p.parent.name}/{p.name}')
+@pytest.mark.parametrize('path', MODELS, ids=lambda p: p.name)
+def test_models_leave_sql_and_connections_to_repositories(path):
+    tree = parse(path)
+    problems = [f'line {line}: imports {module}' for module, _name, line in imported_modules(tree)
+                if module == DB_MODULE]
+    problems += [f'line {line}: SQL statement {text[:40]!r}' for text, line in string_literals(tree)
+                 if SQL_STATEMENT.search(text)]
+
+    assert not problems, f'{path.name} should call a repository instead: {problems}'
+
+
+@pytest.mark.parametrize('path', sorted(SRC.rglob('*.py')), ids=lambda p: str(p.relative_to(SRC)))
+def test_sql_appears_only_in_repositories(path):
+    if path in REPOSITORIES or path.name == 'db_singleton.py':
+        return
+    problems = [f'line {line}: {text[:40]!r}' for text, line in string_literals(parse(path))
+                if SQL_STATEMENT.search(text)]
+
+    assert not problems, f'{path.relative_to(SRC)} contains SQL: {problems}'
+
+
+def test_every_model_with_stored_data_has_a_repository():
+    assert {p.stem for p in REPOSITORIES} >= {
+        'base', 'user_repository', 'student_repository', 'recruiter_repository',
+        'skill_repository', 'job_listing_repository', 'application_repository',
+        'interview_repository', 'notification_repository', 'favorite_repository',
+        'evaluation_note_repository', 'resume_repository',
+    }
+
+
+@pytest.mark.parametrize('path', MODELS + REPOSITORIES + CORE, ids=lambda p: f'{p.parent.name}/{p.name}')
 def test_models_and_core_do_not_depend_on_controllers_or_request_state(path):
     problems = []
     for module, name, line in imported_modules(parse(path)):
         if module.startswith('src.controllers') or module == 'src.app':
             problems.append(f'line {line}: imports {module}')
-        if path in MODELS and module.split('.')[0] in {'flask', 'werkzeug'}:
+        if (path in MODELS + REPOSITORIES and module.split('.')[0] in {'flask', 'werkzeug'}
+                and (module, name) not in MODEL_PURE_HELPERS):
             problems.append(f'line {line}: model imports {module}.{name or ""}')
+        if path in REPOSITORIES and module.startswith('src.models'):
+            problems.append(f'line {line}: repository imports {module}')
         if path in CORE and module.startswith('src.models'):
             problems.append(f'line {line}: core helper imports {module}')
 

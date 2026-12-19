@@ -29,9 +29,11 @@
 
     <div class="actions">
 
+        {% if item.status != 'Closed' %}
         <a href="{{ url_for('listing.form', listing_id=item.listing_id) }}">
             Edit
         </a>
+        {% endif %}
 
         <a href="{{ url_for('applicant.board', listing_id=item.listing_id) }}">
             Applicants

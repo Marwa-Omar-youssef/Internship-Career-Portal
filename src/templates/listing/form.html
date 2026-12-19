@@ -132,6 +132,11 @@
     </fieldset>
 
     <div class="actions">
+        {% if listing and listing.status == 'Published' %}
+        <button type="submit" name="action" value="publish">
+            Save changes
+        </button>
+        {% else %}
         <button type="submit" name="action" value="draft">
             Save as Draft
         </button>
@@ -139,6 +144,7 @@
         <button type="submit" name="action" value="publish">
             Save and Publish
         </button>
+        {% endif %}
     </div>
 
 </form>
