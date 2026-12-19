@@ -21,12 +21,22 @@ from docx.shared import Inches
 from docx.text.paragraph import Paragraph
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from docx_helpers import clone, insert_after, keep_full_resolution_pictures, shade  # noqa: E402
+from docx_helpers import clone, insert_after, keep_full_resolution_pictures, replace_in_run, shade  # noqa: E402
 
 DIAGRAMS = Path(__file__).resolve().parent.parent / 'diagrams'
 SRC, OUT = sys.argv[1], sys.argv[2]
 d = docx.Document(SRC)
 NEW = '  [New in v2.0]'
+# Keep references to the original tables now: inserting the revision history and Table 17 shifts d.tables.
+ARCH_TABLE = d.tables[0]    # Table 1: Components of the system architecture
+MVC_TABLE = d.tables[2]     # Table 3: Mapping of project components to the MVC layers
+# The implementation and the updated class diagram (Figure 2) have 11 controllers, 18 views and 13 models.
+CONTROLLERS = ('AuthController, ProfileController, StudentController, RecruiterController, ListingController, '
+               'OpportunityController, ApplicationController, ApplicantController, InterviewController, '
+               'NotificationController, SkillGapController')
+VIEWS = ('LoginView, RegisterView, StudentDashboardView, StudentProfileView, OpportunityListView, OpportunityDetailsView, '
+         'FavoritesView, SkillGapView, ApplyConfirmView, MyApplicationsView, RecruiterDashboardView, CompanyProfileView, '
+         'ListingListView, ListingFormView, ApplicantsBoardView, ApplicationReviewView, InterviewFormView, NotificationsView')
 
 
 def find(prefix, style=None):
@@ -80,15 +90,41 @@ insert_after(cover._p, [clone(cover, [('Requirements evolution and refactored Fl
 members = find('Team members (name and ID):')
 members._p.addprevious(clone(members, 'Team Number: 05'))
 
+# Official course cover page: university and school lines, and the representative's contact
+# (the same address as on the SRS, the Final Report and the Bonus Report covers).
+university = find('Zewail City')
+term = find('Fall 2026')
+university._p.getparent().replace(university._p, clone(university, 'Zewail City of Science, Technology and Innovation'))
+university = find('Zewail City of Science, Technology and Innovation')
+insert_after(university._p, [clone(term, 'University of Science and Technology'),
+                             clone(term, 'School of Computational Sciences and Artificial Intelligence')])
+last_member = find('Marwa Omar Youssef – 202401652')
+contact = [clone(members, 'Representative Contact info:'), clone(members, 's-marwa.youssef@zewailcity.edu.eg')]
+for el in contact:                       # clones of 'Team members' carry no section break
+    ppr = el.find(qn('w:pPr'))
+    if ppr is not None and ppr.find(qn('w:sectPr')) is not None:
+        ppr.remove(ppr.find(qn('w:sectPr')))
+insert_after(last_member._p, contact)
+# The last member line ends the cover's section: move that section break to the new last line,
+# so the contact lines stay on the cover page.
+section_break = last_member._p.pPr.find(qn('w:sectPr'))
+contact[-1].find(qn('w:pPr')).append(section_break)
+from docx.shared import Pt  # noqa: E402
+for r in find('Requirements evolution and refactored Flask architecture').runs:   # subtitle, not a second title
+    r.font.size = Pt(14)
+
 toc_title = find('Table of Contents')
 toc_sdt = toc_title._p.getnext()
 rev = table_from(d.tables[2]._tbl, [
     ('Version', 'Date', 'Changes'),
     ('1.0', 'Phase 3', 'Phase 3 design: architecture, MVC mapping, class diagram, sequence diagrams SD1 to SD6, wireframes and data design.'),
-    ('2.0', '19 December 2026', 'New Section 3.4 (Blueprints, Application Factory, Repository layer, Singleton, Adapter and Strategy) with '
-     'Table 17; Repository layer added to Table 3 and Section 4.1.4; Figure 2 replaced by the updated class diagram; new '
-     'sequence diagrams SD7 to SD10 (Figures 15 to 18) for the refactored architecture and FR-21 to FR-25 (SRS v2.0). '
-     'Changes are highlighted in yellow. The database schema is unchanged.'),
+    ('2.0', '19 December 2026', 'New Section 3.4 (Blueprints, Application Factory, Repository layer, Singleton, Adapter and '
+     'Strategy) with Table 17. Repository layer added to Tables 1 and 3 and to Sections 3.1, 3.2, 4.1.3, 4.1.4 and 5.1; '
+     'Tables 1 and 3 updated to the 11 controllers, 18 views and 13 models of the implementation. Figure 2 replaced by '
+     'the updated class diagram; note on SD1 to SD6 in Section 4.2.2; new sequence diagrams SD7 to SD10 (Figures 15 to 18) '
+     'for the refactored architecture and FR-21 to FR-25 (SRS v2.0). Existing figure and table numbers are kept; new ones '
+     'follow them. Note in Section 4.4.1: the database schema is unchanged. Official course cover page. '
+     'Changes are highlighted in yellow.'),
 ])
 insert_after(toc_sdt, [clone(toc_title, [('Revision History', True)]), rev])
 
@@ -109,7 +145,10 @@ section = [
     clone(body_p, 'The Phase 4 and Phase 5 implementation kept the MVC structure of Sections 3.1 to 3.3 and refactored the '
           'Flask code with the four architectural improvements of the course bonus (1A to 1D). Each one changes how the code '
           'is organised, not what the system does: all 25 functional requirements behave the same, and every existing test '
-          'still passes. Table 17 summarises where each pattern is implemented, why it was chosen, and its trade-off.'),
+          'still passes. Existing tests were adjusted only for the refactoring: mock targets that moved into the repositories '
+          'or the Database singleton, '
+          'the architecture test (it now checks the repository rules), the test configuration (APP_ENV=testing) and the '
+          'access-control test\'s list of routes (the new FR-22, FR-24 and FR-25 routes). Table 17 summarises where each pattern is implemented, why it was chosen, and its trade-off.'),
     clone(body_p, 'Request flow in v2.0: the browser request reaches the Flask application built by create_app(); the shared '
           'before_request guard checks the CSRF token and the role required by the Blueprint\'s domain; the Blueprint\'s '
           'controller function calls a Model; the Model applies the business rules and calls one or more Repositories, opening '
@@ -158,7 +197,66 @@ for el in section + [patterns, clone(body_p, '')]:
     detailed._p.addprevious(el)
 
 # ------------------------------------------------------------------ Table 3 and 4.1.4
-mvc = d.tables[2]._tbl
+def cell_paragraph(table, row, col):
+    return table.rows[row].cells[col].paragraphs[0]
+
+
+mvc_model, mvc_view, mvc_controller = 1, 2, 3                       # rows of Table 3
+replace_in_run(cell_paragraph(MVC_TABLE, mvc_model, 1), 'Favorite, EvaluationNote', 'Favorite, EvaluationNote, SkillGap, ApplicantExport')
+replace_in_run(cell_paragraph(MVC_TABLE, mvc_model, 2), 'Business rules and data access:',
+               'Business rules, with data access through the Repository layer (v2.0):')
+for row, names in ((mvc_view, VIEWS), (mvc_controller, CONTROLLERS)):
+    p = cell_paragraph(MVC_TABLE, row, 1)
+    replace_in_run(p, p.runs[0].text, names)
+replace_in_run(cell_paragraph(MVC_TABLE, mvc_controller, 2), 'Handle requests,', 'Handle requests (one Flask Blueprint each in v2.0),')
+
+# Table 1: counts, the Models' data access, and a row for the Repository layer
+arch = {row.cells[0].text.strip(): row for row in ARCH_TABLE.rows}
+replace_in_run(arch['Controllers'].cells[1].paragraphs[0], 'The nine controllers are listed in Table 3.',
+               'The eleven controllers, each a Flask Blueprint in v2.0, are listed in Table 3.')
+replace_in_run(arch['Views'].cells[1].paragraphs[0], 'The nine views are listed in Table 3.',
+               'The eighteen views are listed in Table 3 and shown in Figure 2.')
+replace_in_run(arch['Models'].cells[1].paragraphs[0],
+               'Hold the business rules and the data-access code, and read and write the database and the résumé files. '
+               'The eleven models are listed in Table 3.',
+               'Hold the business rules and call the Repository layer to read and write the database and the résumé files. '
+               'The thirteen models are listed in Table 3.')
+arch_repo = copy.deepcopy(arch['Models']._tr)
+for tc, value in zip(arch_repo.findall(qn('w:tc')), ('Repository layer (v2.0)',
+        'Data access only: runs all SQL through the Database singleton\'s connection pool and reads and writes the résumé '
+        'files, on behalf of the Models (Section 3.4).')):
+    fill_cell(tc, value)
+    for p in tc.findall(qn('w:p')):
+        shade(p)
+arch['Models']._tr.addnext(arch_repo)
+
+# 3.1, 3.2, 4.1.3 and 5.1: Models reach storage only through the Repository layer
+zones = find('The diagram is organised into three zones')
+insert_after(zones._p, [shade(clone(zones, 'In version 2.0 the Models reach the MySQL database and the résumé file storage only '
+    'through the Repository layer (Section 3.4), which sits between the Models and the data storage zone. Figure 1 keeps '
+    'its Phase 3 form and does not draw this layer separately; Figure 2 shows it.'))])
+replace_in_run(find('A typical request flows through the system'),
+               'The Models apply the business rules, read or write the MySQL database or the résumé file store, and return '
+               'the data to the Controller.',
+               'The Models apply the business rules and call the Repository layer (Section 3.4), which reads or writes the '
+               'MySQL database or the résumé file store; the Models then return the data to the Controller.')
+replace_in_run(find('The Model manages application data, database operations'),
+               'The Model manages application data, database operations, and business rules.',
+               'The Model manages application data and business rules; in version 2.0 it performs database and file '
+               'operations through the Repository layer (Section 3.4).')
+replace_in_run(find('This document described the design of the Internship'),
+               'Models apply the business rules and access the data,',
+               'Models apply the business rules and access the data through the Repository layer,')
+
+# 4.2.2: how SD1 to SD6 relate to the v2.0 request path
+sd_intro = find('4.2.2 Sequence Diagrams', style='Heading 3')
+insert_after(sd_intro._p, [shade(clone(body_p, 'Note for version 2.0: Sequence Diagrams 1 to 6 keep their Phase 3 form, in which '
+    'a Model reads or writes the database itself. Since version 2.0 that step goes through the Repository layer: the Model '
+    'calls a repository, which runs the SQL through the Database singleton or reads and writes the résumé file. The '
+    'interactions between Views, Controllers and Models shown in SD1 to SD6 are otherwise unchanged. Sequence Diagrams 7 '
+    'to 10 (Figures 15 to 18) show the full v2.0 request path.'))])
+
+mvc = MVC_TABLE._tbl
 model_row = mvc.findall(qn('w:tr'))[1]
 repo_row = copy.deepcopy(model_row)
 for tc, value in zip(repo_row.findall(qn('w:tc')), (
@@ -172,6 +270,8 @@ for tc, value in zip(repo_row.findall(qn('w:tc')), (
         shade(p)
 model_row.addnext(repo_row)
 step = find('The Model applies the business rules and retrieves or updates data')
+replace_in_run(step, 'retrieves or updates data in the database or file storage.',
+               'retrieves or updates data in the database or file storage through the Repository layer.')
 insert_after(step._p, [shade(clone(step, 'In v2.0, the Model does not access storage itself: it calls a Repository, which runs '
                                         'the SQL through the Database singleton or reads and writes the résumé file.'))])
 
@@ -183,7 +283,7 @@ intro._p.getparent().replace(intro._p, shade(clone(intro, 'Figure 2 (updated in 
     '(1C); and the Database Singleton, the PdfInspector/PypdfAdapter Adapter and the RankingStrategy family (1D). Classes '
     'and operations added for FR-21 to FR-25 are marked with the requirement number, and new classes are outlined in yellow.')))
 caption2 = find('Figure 2: Detailed design class diagram')
-picture_into(caption2._p.getprevious(), 'fig2_class_diagram_v2.png', height=5.35)
+picture_into(caption2._p.getprevious(), 'fig2_class_diagram_v2.png', height=5.0)   # leaves room for the 4.2 heading on the landscape page
 caption2._p.getparent().replace(caption2._p, shade(clone(caption2, 'Figure 2: Detailed design class diagram of the ICP (updated in v2.0)')))
 
 # ------------------------------------------------------------------ 4.2.2 SD7..SD10 (after SD6, before 4.3)
@@ -278,9 +378,29 @@ insert_after(schema._p, [shade(clone(schema, 'Version 2.0 adds no tables or colu
     'closing-soon reminders read favorites, job_listings and applications; duplication inserts into job_listings and '
     'listing_skills; and the CSV export reads applications, students and users.'))])
 summary = find('The design is described by a detailed class diagram')
+replace_in_run(summary, 'and by six sequence diagrams for the most important requirements:',
+               'and by sequence diagrams SD1 to SD6 for the most important requirements of version 1.0:')
 insert_after(summary._p, [shade(clone(summary, 'Version 2.0 adds the refactored Flask architecture of Section 3.4, the updated '
     'class diagram (Figure 2) and sequence diagrams SD7 to SD10, which show the Blueprints, Application Factory, Repository '
     'layer and the Singleton, Adapter and Strategy patterns, and the design of the five new requirements of SRS v2.0.'))])
+
+# ------------------------------------------------------------------ layout: "4.2 UML Diagrams" alone on a page
+# In the original, five empty paragraphs push the 4.2 heading onto its own portrait page, followed by
+# an empty paragraph that ends the portrait section before the landscape class-diagram page. Move the
+# section break to the last paragraph of 4.1.4, drop the empty paragraphs, and put the 4.2 heading on
+# the landscape page above 4.2.1.
+h42 = find('4.2 UML Diagrams', style='Heading 2')
+h421 = find('4.2.1 Detailed Class Diagram', style='Heading 3')
+section_end = h42._p.getnext()
+last_414 = find('This interaction ensures that each component performs')
+assert section_end.find('.//' + qn('w:sectPr')) is not None and not ''.join(section_end.itertext()).strip()
+prev = h42._p.getprevious()
+while prev is not None and prev is not last_414._p and prev.tag == qn('w:p') and not ''.join(prev.itertext()).strip():
+    gone, prev = prev, prev.getprevious()
+    gone.getparent().remove(gone)
+last_414._p.get_or_add_pPr().append(section_end.find('.//' + qn('w:sectPr')))
+section_end.getparent().remove(section_end)
+h421._p.addprevious(h42._p)
 
 d.core_properties.title = 'CSAI203 Design Document v2.0 – Internship & Career Portal'
 keep_full_resolution_pictures(d)
