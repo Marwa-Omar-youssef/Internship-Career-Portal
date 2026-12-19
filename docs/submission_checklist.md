@@ -22,7 +22,7 @@ The script uses `git archive`, so only committed files are included. `.env`, `.v
 | Complete source code, MVC | `src/` (controllers, models, templates, static, core) | Yes |
 | Containerization | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `deployment/docker/mysql-init/`, HTTPS: `docker-compose.tls.yml`, `deployment/tls/Caddyfile` | Yes |
 | CI/CD in `.github/workflows/` | `.github/workflows/ci.yml` | Yes. It must pass on GitHub before the merge |
-| At least 12 unit test scripts and fixtures | `tests/` (34 unit test files, 666 tests, `conftest.py`), plus `tests/e2e/` and `tests/nfr/` | Yes |
+| At least 12 unit test scripts and fixtures | `tests/` (34 unit test files, 672 tests, `conftest.py`), plus `tests/e2e/` and `tests/nfr/` | Yes |
 | Schemas, seed data, configuration templates | `deployment/db/schema.sql`, `deployment/db/seed.sql`, `.env.example` | Yes |
 | FinalReport.pdf (about 5–8 pages): testing and NFR verification, user documentation, technical documentation | `FinalReport.pdf` (source `docs/final_report/FinalReport.html`) | **Draft, 8 pages.** The team must complete the yellow boxes (see `docs/submission_progress.md`) |
 | SRS and Design Document | `docs/CSAI203_SRS_Team_202401652.pdf`, `docs/CSAI203_Design_Team_202401652.pdf` | See the open items below |
@@ -31,10 +31,9 @@ The script uses `git archive`, so only committed files are included. `.env`, `.v
 ## Must be done by people before submission
 
 1. **NFR-03 usability sessions:** 5 students and 5 recruiters, using `docs/nfr/nfr03_usability_protocol.md`. Record the results in `docs/nfr/nfr03_results.csv`, then run `python tests/nfr/nfr03_summary.py` and copy its figures into FinalReport section 2.3.
-2. **NFR-05 Safari and Edge:**
-   - Safari: enable Safari > Settings > Developer > "Allow remote automation", then run `tests/nfr/nfr05_safari_check.py`.
-   - Edge: install Microsoft Edge, then run `tests/nfr/nfr05_browser_check.py --browsers msedge`.
-   - Commit the evidence it produces.
+2. **NFR-05 Edge** (Chrome, Firefox and Safari passed on 19 December 2026):
+   - install Microsoft Edge, start the stack with demo data and run `tests/e2e/http_journey.py` (it creates the application the recruiter pages need);
+   - run `tests/nfr/nfr05_browser_check.py --browsers msedge` and commit the evidence it produces.
 3. **FinalReport.pdf:**
    - write the yellow sections in your own words: manual testing, NFR-03 results, team contributions;
    - review every other section;

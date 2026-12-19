@@ -1,0 +1,205 @@
+{
+  "kind": "automated exploratory walk-through by the developers; not a usability participant",
+  "run_at": "2026-12-19T22:36:43",
+  "base_url": "http://localhost:8000",
+  "browser": "Google Chrome 159.0.8154.112 (Playwright, headless), 1280x800",
+  "student_task": {
+    "success_criterion": "an application for a published listing is listed on \"My applications\" with status Submitted",
+    "met": true,
+    "search_results_for_data": [
+      "Data Science Internship",
+      "Junior Data Analyst"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open the login page",
+        "url": "/login",
+        "heading": "Welcome back",
+        "messages": [],
+        "elapsed_s": 0.03,
+        "screenshot": "student_01.png"
+      },
+      {
+        "n": 2,
+        "action": "Log in",
+        "url": "/student",
+        "heading": "Hello, Automated Student",
+        "messages": [],
+        "elapsed_s": 0.32,
+        "screenshot": "student_02.png"
+      },
+      {
+        "n": 3,
+        "action": "Click \"Browse opportunities\" on the dashboard",
+        "url": "/opportunities",
+        "heading": "Opportunities",
+        "messages": [],
+        "elapsed_s": 0.45
+      },
+      {
+        "n": 4,
+        "action": "Type \"data\" in Search and press Search",
+        "url": "/opportunities?q=data&type=&location=&work_mode=&sort=newest",
+        "heading": "Opportunities",
+        "messages": [],
+        "elapsed_s": 0.56,
+        "screenshot": "student_04.png"
+      },
+      {
+        "n": 5,
+        "action": "Open \"Data Science Internship\"",
+        "url": "/opportunities/2",
+        "heading": "Data Science Internship",
+        "messages": [],
+        "elapsed_s": 0.71,
+        "screenshot": "student_05.png"
+      },
+      {
+        "n": 6,
+        "action": "Click \"Apply\"",
+        "url": "/student/profile",
+        "heading": "Your profile",
+        "messages": [
+          "Upload a PDF résumé to your profile before applying."
+        ],
+        "elapsed_s": 0.9,
+        "screenshot": "student_06.png"
+      },
+      {
+        "n": 7,
+        "action": "Choose my-cv.pdf under \"Upload or replace résumé\" and press \"Save profile\"",
+        "url": "/student/profile",
+        "heading": "Your profile",
+        "messages": [
+          "Profile saved."
+        ],
+        "elapsed_s": 1.13,
+        "screenshot": "student_07.png"
+      },
+      {
+        "n": 8,
+        "action": "Click \"Opportunities\" in the menu",
+        "url": "/opportunities",
+        "heading": "Opportunities",
+        "messages": [],
+        "elapsed_s": 1.3
+      },
+      {
+        "n": 9,
+        "action": "Type \"data\" in Search and press Search again",
+        "url": "/opportunities?q=data&type=&location=&work_mode=&sort=newest",
+        "heading": "Opportunities",
+        "messages": [],
+        "elapsed_s": 1.4
+      },
+      {
+        "n": 10,
+        "action": "Open \"Data Science Internship\" again",
+        "url": "/opportunities/2",
+        "heading": "Data Science Internship",
+        "messages": [],
+        "elapsed_s": 1.47
+      },
+      {
+        "n": 11,
+        "action": "Click \"Apply\" again",
+        "url": "/opportunities/2/apply",
+        "heading": "Apply to Data Science Internship",
+        "messages": [],
+        "elapsed_s": 1.55,
+        "screenshot": "student_11.png"
+      },
+      {
+        "n": 12,
+        "action": "Press \"Confirm application\"",
+        "url": "/my-applications",
+        "heading": "My applications",
+        "messages": [
+          "Application submitted."
+        ],
+        "elapsed_s": 1.74,
+        "screenshot": "student_12.png"
+      },
+      {
+        "n": 13,
+        "action": "Click \"My applications\" in the menu",
+        "url": "/my-applications",
+        "heading": "My applications",
+        "messages": [],
+        "elapsed_s": 1.88,
+        "screenshot": "student_13.png"
+      }
+    ],
+    "step_count": 13,
+    "apply_offered_again_after_applying": false
+  },
+  "recruiter_task": {
+    "success_criterion": "the listing is shown as Published in the recruiter's listings",
+    "met": true,
+    "listing_row_text": "Junior Web Developer Published · Deadline: 2027-01-18 · Cairo Edit Applicants Duplicate Close",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open the login page",
+        "url": "/login",
+        "heading": "Welcome back",
+        "messages": [],
+        "elapsed_s": 0.03
+      },
+      {
+        "n": 2,
+        "action": "Log in",
+        "url": "/recruiter",
+        "heading": "Automated Test Company",
+        "messages": [],
+        "elapsed_s": 0.23,
+        "screenshot": "recruiter_02.png"
+      },
+      {
+        "n": 3,
+        "action": "Click \"Create listing\" on the dashboard",
+        "url": "/recruiter/listings/new",
+        "heading": "Create Opportunity",
+        "messages": [],
+        "elapsed_s": 0.4,
+        "screenshot": "recruiter_03.png"
+      },
+      {
+        "n": 4,
+        "action": "Fill in the form: title, Internship, location, Remote, deadline in 30 days, description, requirements, one skill",
+        "url": "/recruiter/listings/new",
+        "heading": "Create Opportunity",
+        "messages": [],
+        "elapsed_s": 0.51,
+        "screenshot": "recruiter_04.png"
+      },
+      {
+        "n": 5,
+        "action": "Press \"Save and Publish\"",
+        "url": "/recruiter/listings",
+        "heading": "Your Listings",
+        "messages": [
+          "Listing published."
+        ],
+        "elapsed_s": 0.7,
+        "screenshot": "recruiter_05.png"
+      }
+    ],
+    "step_count": 5,
+    "probe_past_deadline": {
+      "url": "/recruiter/listings/new",
+      "messages": [
+        "The application deadline must be today or later."
+      ]
+    },
+    "probe_listing_found_by_student_search": true
+  },
+  "probe_invalid_pdf_upload": {
+    "file": "a text file named *.pdf",
+    "messages": [
+      "The uploaded file is not a valid PDF.",
+      "Profile saved."
+    ]
+  }
+}
