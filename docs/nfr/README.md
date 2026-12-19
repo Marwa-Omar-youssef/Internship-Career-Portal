@@ -11,7 +11,7 @@ produced by actually running the listed command; nothing is estimated.
 | NFR-03 Usability | ≥ 4 of 5 first-time students search and apply unaided; ≥ 4 of 5 first-time recruiters create and publish a listing unaided | Moderated usability test, `nfr03_usability_protocol.md` | Protocol and templates ready; **no sessions run yet** | **Blocked: human participants required** |
 | NFR-04 Data integrity | No duplicate applications or favorites; invalid status transitions rejected; résumé references preserved | Live MySQL probe (113 checks), unit tests, schema constraints | All pass | **Verified** |
 | NFR-05 Compatibility | Latest Chrome, Firefox, Edge and Safari; no horizontal overflow at ≥ 360 px on main pages | Browser automation, `tests/nfr/nfr05_browser_check.py`, `nfr05_safari_check.py` | Chrome 159 and Firefox 162: 44/44 page checks pass at 360 px and 1280 px. **Safari and Edge not yet run** | **Partly verified: Safari and Edge need a person (see below)** |
-| NFR-06 Maintainability | MVC: presentation, application logic and data access separated | Architecture tests, `tests/test_architecture.py` | 57 checks pass; no SQL outside models | **Verified** |
+| NFR-06 Maintainability | MVC: presentation, application logic and data access separated | Architecture tests, `tests/test_architecture.py` | 154 checks pass; controllers never use the database, all SQL is in `src/repositories/` | **Verified** |
 
 All runs on 2026-12-18 used the Docker deployment with the HTTPS proxy
 (`docker compose -f docker-compose.yml -f docker-compose.tls.yml`, demo data
@@ -139,13 +139,14 @@ not be used as a stand-in for Safari. Safari must be tested in the real app.
 
 ## NFR-06 Maintainability (MVC)
 
-`tests/test_architecture.py` (57 checks) parses every module and enforces:
+`tests/test_architecture.py` (154 checks) parses every module and enforces:
 
-- controllers contain no SQL and leave data access to models;
+- controllers contain no SQL and never use the database or the repositories;
+- all SQL and résumé file storage are in `src/repositories/`; models hold the business rules and contain no SQL;
 - models and `src/core` never depend on controllers or on Flask request state;
 - only `src/core/db_singleton.py` opens MySQL connections;
 - every controller blueprint is registered with the application.
 
 There are no exceptions: `CONTROLLER_DB_EXCEPTIONS` is empty.
 
-**Result:** all pass in the 480-test unit suite.
+**Result:** all 154 pass (unit suite of 19 December 2026: 661 passed, 5 skipped).

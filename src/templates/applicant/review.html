@@ -15,7 +15,12 @@
   <p>
     {{ application.student_email }} ·
     {{ application.university or '' }} ·
-    {{ application.major or '' }}
+    {{ application.major or '' }}{% if application.graduation_year %} ·
+    Graduation {{ application.graduation_year }}{% endif %}
+  </p>
+
+  <p>Skills:
+    {% for skill in applicant_skills %}<span class="badge">{{ skill.skill_name }}</span> {% else %}none recorded{% endfor %}
   </p>
 
   <p>{{ application.career_interests or '' }}</p>

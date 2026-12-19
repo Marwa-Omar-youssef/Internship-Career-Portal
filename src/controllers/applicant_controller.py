@@ -5,6 +5,7 @@ from src.models.recruiter import Recruiter
 from src.models.job_listing import JobListing
 from src.models.evaluation_note import EvaluationNote
 from src.models.interview import Interview
+from src.models.student import Student
 from src.core.business_rules import (
     APPLICATION_STATUSES, APPLICATION_TRANSITIONS, MAX_RECRUITER_TEXT_LENGTH,
     REVIEW_GROUP_ORDER, group_applications,
@@ -67,6 +68,8 @@ def review(application_id):
         'applicant/review.html', application=item,
         available_statuses=sorted(APPLICATION_TRANSITIONS.get(item['status'], set()) - {'Interview Scheduled'}),
         review_groups=REVIEW_GROUP_ORDER,
+        # FR-11: the applicant's profile, including the skills recorded for FR-03.
+        applicant_skills=Student.skills(item['student_id']) if item.get('student_id') else [],
         notes=EvaluationNote.for_application(application_id,recruiter['recruiter_id']),
         interview=Interview.by_application(application_id),
         max_text_length=MAX_RECRUITER_TEXT_LENGTH,
